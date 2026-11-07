@@ -2,7 +2,7 @@
 
 The local homepage is now a dim, text-free Three.js entrance with a plain charcoal wall and floor. Three soft ceiling downlights reveal the door relief, hardware and floor shadows. The previous bright hall, columns, lamps, headings, labels, footer and language controls have been removed. Doors are modelled from the supplied references in `src/doorModels.js`: an ivory rococo double door for graphic design, a pink Art Nouveau stained-glass door for vibe coding, and a three-panel wood door for visual/motion. Joinery, relief, glass leading and hardware are meshes; both ivory leaves open independently. The first click opens the selected door without moving the camera; the second click on its open leaf or glowing opening starts a 1.45-second glide at constant eye height. Choosing another door closes the previous one. Opaque pale lavender, pink and yellow portals hide the destinations until entry. Keyboard users can tab to the three named door controls.
 
-- **Graphic design:** a classical 3D gallery with columns, ceiling coffers, chandeliers, artwork frames and captions. Drag to look around, use WASD/arrows to walk, or use the numbered artwork shortcuts. The collection view also exposes the work without navigating the 3D room.
+- **Graphic design:** an expanded museum with four connected rooms. The main hall holds 8 standalone works; Sweet Salon holds 9 dessert posters, Umami Club holds 9 sushi posters, and The Thinking Room holds 8 Claude posters. Each room has its own palette, flooring, lighting and furniture. Drag to look, use WASD/arrows or on-screen controls to walk, and jump between rooms using the room navigation. All 34 original posters retain their proportions and open in full when selected.
 - **Vibe coding:** the existing fantasy meadow and all project case studies. The opening door is filled with opaque pale pink light; the destination appears only after entering. A selectable return portal remains behind the arrival point; “Артқа қарау · портал” turns the view toward it.
 - **Visual / Motion:** an unfinished experimental room entered with a second click, through pale yellow light. The collection supports videos, images and downloadable files.
 
@@ -123,7 +123,7 @@ MedievalSharp by Wojciech Kalinowski is self-hosted from the [Google Fonts repos
 
 ## Languages and typography
 
-The website defaults to Kazakh and supports English via the KK / EN control, including portfolio case studies, accessible controls and text drawn in the 3D scenes. Language is saved under `akbope-language`; `?lang=kk` and `?lang=en` override it for shareable links. Changing language reloads the scene and preserves the open panel; portfolio content stays accessible in either language. Project screenshots and downloaded CV files retain their source language. System sans-serif fonts support Kazakh and Latin without remote font requests.
+The website defaults to English and supports Kazakh via language-specific links, including portfolio case studies, accessible controls and text drawn in the 3D scenes. Language is saved under `akbope-language`; `?lang=kk` and `?lang=en` override it for shareable links. Changing language reloads the scene and preserves the open panel; portfolio content stays accessible in either language. Project screenshots and downloaded CV files retain their source language. System sans-serif fonts support Kazakh and Latin without remote font requests.
 
 Run `node --test scripts/i18n.test.mjs` for locale, project-coverage and persistence checks.
 

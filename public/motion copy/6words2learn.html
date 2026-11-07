@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion principles lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{--bg:#F7F3EC;--card:#FFFDF9;--ink:#191817;--muted:#6D675E;--faint:#9A948A;--line:rgba(25,24,23,.12);--line-strong:rgba(25,24,23,.28);--off:#C2401C;
+  --paper:#EFE9DF;--sink:#191817;--tomato:#E4572E;--hair:rgba(25,24,23,.16);
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141312;--card:#1D1C1A;--ink:#F3EEE6;--muted:#A39D93;--faint:#7A756D;--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.26);--off:#F0997B}}
+:root[data-theme="dark"]{--bg:#141312;--card:#1D1C1A;--ink:#F3EEE6;--muted:#A39D93;--faint:#7A756D;--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.26);--off:#F0997B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:900px;margin:0 auto;padding:44px 16px 64px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:-.01em;margin:0 0 12px}
+h1 em{color:var(--off)}
+.sub{color:var(--muted);margin:0 0 32px;max-width:520px}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.picker button span{font-family:var(--mono);font-size:11px;opacity:.55;margin-right:6px}
+
+.stage{position:relative;height:420px;background:var(--paper);color:var(--sink);border-radius:4px;overflow:hidden}
+.word{position:absolute;left:50%;top:150px;transform:translateX(-50%);display:flex;font-family:var(--serif);font-style:italic;font-size:clamp(52px,9.5vw,100px);letter-spacing:-.01em;line-height:1;padding:0 .06em;white-space:nowrap}
+.word span{display:inline-block;will-change:transform}
+.l{opacity:0}
+.d{color:var(--tomato)}
+.six{z-index:2}.two{z-index:1;opacity:0}
+.bar{position:absolute;height:2px;background:var(--sink);transform:scaleX(0)}
+.hud{position:absolute;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sink)}
+.hud .dim{opacity:.45}
+.tl{left:22px;top:20px}.tr{right:22px;top:20px}.bl{left:22px;bottom:20px;overflow:hidden;height:16px}.br{right:22px;bottom:24px}
+#plabel{display:inline-block}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;border:1px solid var(--sink);opacity:.35}
+.dots i.on{background:var(--sink);opacity:1}
+.rule{position:absolute;left:22px;right:22px;height:1px;background:var(--hair)}
+.rule.t{top:44px}.rule.b{bottom:46px}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 28px}
+.seg{display:inline-flex;gap:4px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--off)}
+.time{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:56px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:26px 28px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 6px}
+.card .what{color:var(--muted);margin:0 0 22px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.grid p{margin:0}
+.prompt{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.35}
+.prompt .label{font-style:normal;margin-bottom:6px}
+.live{font-family:var(--serif);font-size:28px;line-height:1.2;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--faint)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:16px;letter-spacing:.04em}
+
+.render main{padding:0;max-width:none}
+.render header,.render .label,.render .picker,.render .controls,.render .card,.render .hint{display:none}
+.render .stage{width:400px;height:400px;border-radius:0}
+.render .word{top:152px;font-size:62px}
+.render .hud{font-size:9px}
+.render .tl,.render .tr{top:18px}.render .tl,.render .bl{left:20px}.render .tr,.render .br{right:20px}
+.render .bl{bottom:16px;height:14px}.render .br{bottom:20px}
+.render .rule{left:20px;right:20px}.render .rule.t{top:38px}.render .rule.b{bottom:38px}
+.render .dots i{width:6px;height:6px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Study 01 / six principles</p>
+    <h1>Motion principles <em>lab</em></h1>
+    <p class="sub">Pick a principle, slow it down, and switch it off to feel the difference.</p>
+  </header>
+
+  <p class="label">Show</p>
+  <div class="picker" id="picker"></div>
+
+  <div class="stage" id="stage">
+    <div class="hud tl">Motion study <span class="dim">/ 01</span></div>
+    <div class="hud tr" id="tc">00:00.00</div>
+    <div class="rule t"></div>
+    <div class="word" id="word"><span class="d six">6</span><span class="l">w</span><span class="l">o</span><span class="l">r</span><span class="l">d</span><span class="l">s</span><span class="d two">2</span><span class="l">l</span><span class="l">e</span><span class="l">a</span><span class="l">r</span><span class="l">n</span></div>
+    <div class="bar" id="bar"></div>
+    <div class="rule b"></div>
+    <div class="hud bl"><span id="plabel"><span class="dim" id="pidx">01</span>&nbsp;&nbsp;<span id="pname">Easing</span></span></div>
+    <div class="hud br dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="controls">
+    <button id="pp" aria-label="Pause" style="min-width:84px">Pause</button>
+    <div class="seg" id="speed" aria-label="Speed"></div>
+    <div class="seg" id="compare" aria-label="Compare"></div>
+    <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Timeline">
+    <span class="time" id="tm">0.00s</span>
+  </div>
+
+  <div class="card" id="info"></div>
+  <p class="hint">Space plays or pauses. Left and right arrows step frame by frame while paused.</p>
+</main>
+
+<script>
+const INFO={
+  easing:{name:"Easing",what:"How speed changes over time. Real things don't start or stop instantly.",watch:"The 6 starts slow and speeds up as it falls (ease-in, like gravity), then squashes on landing. The line shoots out fast and slows into place (ease-out).",without:"Linear: everything moves at one constant, robotic speed.",prompt:"Make the 6 fall with a stronger ease-in and a bigger squash when it lands."},
+  overlap:{name:"Overlap",what:"Secondary parts keep moving after the main part stops.",watch:"The line finishes first. The 2 slides out from behind the 6, leans back as it speeds up, and its top keeps wobbling after its feet stop.",without:"The 2 is locked to the line and stops stiff, with no lean or wobble.",prompt:"Make the 2 lean more and wobble twice before it settles."},
+  stagger:{name:"Stagger",what:"Elements start one after another, not all at once.",watch:"Each letter starts 70ms after the one before it, so your eye reads left to right.",without:"All the letters pop in together as one block.",prompt:"Stagger the letters 120ms apart, and start learn before words finishes."},
+  overshoot:{name:"Overshoot",what:"The element goes slightly past its target, then settles back.",watch:"Letters rise a bit too high, then drop into place. The 2 slides past its gap and comes back.",without:"Everything stops dead on its spot. Correct, but lifeless.",prompt:"Add more overshoot to the letters and let them settle in 0.4 seconds."},
+  hold:{name:"Hold",what:"A pause, so the eye has time to read.",watch:"Once 6words2learn is complete, nothing moves for almost 2 seconds.",without:"The words leave almost as soon as they arrive. Hard to read.",prompt:"Hold the final frame for 1.5 seconds before the exit."},
+  loop:{name:"Loop",what:"The end connects seamlessly back to the start.",watch:"Letters fly out, the 2 slides back behind the 6, and the 6 drops away. The empty last frame matches the first, so the restart is invisible.",without:"No exit. The picture just cuts back to empty: a visible jump.",prompt:"Make the 6 leave by falling through the floor the way it came in."}
+};
+const KEYS=Object.keys(INFO);
+const $=id=>document.getElementById(id);
+const S=$("stage"),W=$("word"),CH=[...W.children],six=CH[0],two=CH[6],LET=CH.filter(el=>el.classList.contains("l")),bar=$("bar"),info=$("info"),scrub=$("scrub"),tm=$("tm"),pp=$("pp"),tc=$("tc"),plabel=$("plabel"),pidx=$("pidx"),pname=$("pname"),dots=[...$("dots").children];
+const state={mode:"all",without:false,speed:0.5,playing:true,tv:0};
+
+const cl=x=>Math.max(0,Math.min(1,x));
+const lin=u=>u,eIn=u=>u*u*u,eOut=u=>1-Math.pow(1-u,3),quad=u=>u*u;
+const back=u=>{const c=2.4,c3=c+1;return 1+c3*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
+
+function config(){
+  const p={easing:true,stagger:true,overshoot:true,overlap:true,hold:true,loop:true};
+  if(state.mode!=="all"&&state.without)p[state.mode]=false;
+  const E=p.hold?4.8:3.2;
+  const D=p.loop?E+1.4:E+0.5;
+  return {p,E,D};
+}
+function range(c){
+  const {E,D}=c;
+  switch(state.mode){
+    case "easing":return [0,1.5];
+    case "overlap":return [0.8,2.3];
+    case "stagger":case "overshoot":return [1.6,3.2];
+    case "hold":return [2.6,D];
+    case "loop":return [E-0.6,D+1.3];
+    default:return [0,D];
+  }
+}
+function phases(E,D){
+  return [[0,1.0,"easing","The 6 falls with ease-in, then squashes when it lands."],[1.0,1.8,"overlap","The line stops first; the 2 keeps leaning and wobbling before it settles."],[1.8,2.3,"stagger","Letters start 70ms apart instead of all at once."],[2.3,3.0,"overshoot","Each letter rises past its spot, then settles back."],[3.0,E,"hold","Nothing moves, so the eye has time to read."],[E,D+0.01,"loop","Everything exits, so the last frame matches the first."]];
+}
+
+function render(){
+  const c=config(),{p,E,D}=c,[a,b]=range(c);
+  if(state.tv<a||state.tv>b)state.tv=a;
+  const t=((state.tv%D)+D)%D;
+  const segAt=(tt,x,y)=>cl((tt-x)/(y-x));
+  const seg=(x,y)=>segAt(t,x,y);
+  const fallE=p.easing?quad:lin,outE=p.easing?eOut:lin,inE=p.easing?eIn:lin;
+  const landE=p.overshoot?back:outE;
+  const step=p.stagger?0.07:0,xstep=p.stagger?0.04:0;
+  const exits=p.loop;
+
+  const w=S.clientWidth,ww=W.offsetWidth,bl=(w-ww)/2,by=W.offsetTop+W.offsetHeight+14;
+
+  LET.forEach((el,i)=>{
+    const s=1.8+i*step,inn=seg(s,s+0.5),o=E+i*xstep,out=exits?seg(o,o+0.4):0;
+    const y=(1-landE(inn))*60-inE(out)*50;
+    el.style.transform="translateY("+y+"px)";
+    el.style.opacity=cl(inn*3)*(1-out);
+  });
+
+  const barAt=tt=>outE(segAt(tt,1.0,1.5));
+  const q=exits?seg(E+0.3,E+0.8):0;
+  bar.style.left=bl+"px";bar.style.top=by+"px";bar.style.width=ww+"px";
+  if(q>0){bar.style.transformOrigin="right";bar.style.transform="scaleX("+(1-inE(q))+")";}
+  else{bar.style.transformOrigin="left";bar.style.transform="scaleX("+barAt(t)+")";}
+
+  const H=W.offsetTop+W.offsetHeight+20;
+  let y6;
+  if(t<0.8)y6=-H*(1-fallE(seg(0,0.8)));
+  else if(t>=0.9&&t<1.25){const v=seg(0.9,1.25);y6=-30*4*v*(1-v);}
+  else y6=0;
+  if(exits)y6+=inE(seg(E+0.9,E+1.3))*(S.clientHeight-W.offsetTop+10);
+  const sq=(x,d,amt)=>{const k=t-x;return k<0||k>d?0:amt*Math.sin(Math.PI*k/d)};
+  const s=sq(0.8,0.1,0.3)+sq(1.25,0.08,0.12);
+  six.style.transformOrigin="50% 100%";
+  six.style.transform="translateY("+y6+"px) scale("+(1+s*0.8)+","+(1-s)+")";
+
+  const d0=six.offsetLeft-two.offsetLeft;
+  const dxAt=tt=>{
+    let dx;
+    if(p.overlap)dx=d0*(1-(p.overshoot?back:outE)(segAt(tt,1.05,1.75)));
+    else dx=Math.max(d0,Math.min(0,barAt(tt)*ww-two.offsetWidth-two.offsetLeft));
+    if(exits){const f=inE(segAt(tt,E+0.5,E+0.95));dx=dx*(1-f)+d0*f;}
+    return dx;
+  };
+  const dx=dxAt(t);
+  let skew=0;
+  if(p.overlap){
+    const vel=(dx-dxAt(t-1/60))*60;
+    skew=Math.max(-22,Math.min(22,vel*0.03));
+    const k=t-1.75;
+    if(k>0&&k<1.2)skew-=10*Math.sin(2*Math.PI*k/0.32)*Math.exp(-k*7);
+  }
+  two.style.transformOrigin="50% 100%";
+  two.style.transform="translateX("+dx+"px) skewX("+skew+"deg)";
+  two.style.opacity=cl((1-dx/d0)*5);
+
+  const secs=Math.floor(t),cs=Math.floor((t-secs)*100);
+  tc.textContent="00:0"+secs+"."+String(cs).padStart(2,"0");
+
+  const ph=phases(E,D),k=ph.findIndex(x=>t>=x[0]&&t<x[1]);
+  if(state.mode==="all"&&k>=0){
+    const key=ph[k][2],n=INFO[key].name;
+    if(pname.textContent!==n){pname.textContent=n;pidx.textContent="0"+(k+1);}
+    const u=eOut(cl((t-ph[k][0])/0.35));
+    plabel.style.transform="translateY("+(1-u)*14+"px)";
+    plabel.style.opacity=u;
+    dots.forEach((d,i)=>d.classList.toggle("on",i===k));
+    const live=$("live");
+    if(live&&live.textContent!==ph[k][3])live.textContent=ph[k][3];
+    document.querySelectorAll(".chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.k===key));
+  }
+
+  scrub.value=Math.round((state.tv-a)/(b-a)*1000);
+  tm.textContent=t.toFixed(2)+"s";
+}
+
+function buildPicker(){
+  const pk=$("picker");pk.innerHTML="";
+  [["all","All together"],...KEYS.map(k=>[k,INFO[k].name])].forEach(([k,n],i)=>{
+    const bt=document.createElement("button");bt.innerHTML=(i?"<span>0"+i+"</span>":"")+n;bt.className=state.mode===k?"on":"";
+    bt.onclick=()=>{state.mode=k;state.without=false;state.tv=-1;refresh();};
+    pk.appendChild(bt);
+  });
+}
+function buildSpeed(){
+  const sp=$("speed");sp.innerHTML="";
+  [0.1,0.25,0.5,1].forEach(v=>{
+    const bt=document.createElement("button");bt.textContent=v+"×";bt.className=state.speed===v?"on":"";
+    bt.onclick=()=>{state.speed=v;buildSpeed();};
+    sp.appendChild(bt);
+  });
+}
+function buildCompare(){
+  const cp=$("compare");cp.innerHTML="";
+  if(state.mode==="all"){cp.style.display="none";return;}
+  cp.style.display="";
+  [[false,"With"],[true,"Without"]].forEach(([v,label])=>{
+    const bt=document.createElement("button");bt.textContent=label;bt.className=state.without===v?"on":"";
+    bt.onclick=()=>{state.without=v;state.tv=-1;refresh();};
+    cp.appendChild(bt);
+  });
+}
+function buildInfo(){
+  plabel.style.transform="none";plabel.style.opacity=1;
+  if(state.mode==="all"){
+    info.innerHTML='<p class="label">Happening now</p><p class="live" id="live">&nbsp;</p><div class="chips">'+KEYS.map(k=>'<span class="chip" data-k="'+k+'">'+INFO[k].name+'</span>').join("")+'</div>';
+    return;
+  }
+  const i=KEYS.indexOf(state.mode),d=INFO[state.mode];
+  pidx.textContent="0"+(i+1);
+  pname.textContent=state.without?d.name+" / off":d.name;
+  dots.forEach((el,j)=>el.classList.toggle("on",j===i));
+  info.innerHTML='<p class="label">0'+(i+1)+' / principle</p><h2>'+d.name+'</h2><p class="what">'+d.what+'</p><div class="grid"><div><p class="label">What to watch</p><p>'+d.watch+'</p></div><div><p class="label">Without it</p><p>'+d.without+'</p></div></div><div class="prompt"><p class="label">Try asking Claude</p>“'+d.prompt+'”</div>';
+}
+function setPlaying(v){state.playing=v;pp.textContent=v?"Pause":"Play";pp.setAttribute("aria-label",v?"Pause":"Play");}
+function refresh(){buildPicker();buildCompare();buildInfo();render();}
+
+pp.onclick=()=>setPlaying(!state.playing);
+scrub.oninput=()=>{const [a,b]=range(config());state.tv=a+(b-a)*parseInt(scrub.value,10)/1000;setPlaying(false);};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"&&e.code!=="Space")return;
+  if(e.code==="Space"){e.preventDefault();setPlaying(!state.playing);}
+  if(!state.playing&&(e.code==="ArrowRight"||e.code==="ArrowLeft")){e.preventDefault();state.tv+=(e.code==="ArrowRight"?1:-1)/30;const [a,b]=range(config());state.tv=Math.max(a,Math.min(b,state.tv));}
+});
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(state.playing){
+    const [a,b]=range(config());
+    state.tv+=dt*state.speed;
+    if(state.tv>b)state.tv=a+(state.tv-b);
+  }
+  render();requestAnimationFrame(loop);
+}
+
+const params=new URLSearchParams(location.search);
+if(params.get("theme"))document.documentElement.dataset.theme=params.get("theme");
+if(params.has("render")){
+  document.body.classList.add("render");
+  state.playing=false;
+  window.renderAt=v=>{state.tv=v;render();};
+  window.duration=()=>config().D;
+}
+buildSpeed();refresh();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

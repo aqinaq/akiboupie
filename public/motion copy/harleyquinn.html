@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>HARLEY QUINN SHOW intro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Serif+Display&family=Pixelify+Sans:wght@500;700&family=Rubik+Mono+One&family=Silkscreen:wght@700&family=Space+Mono:wght@700&family=Unbounded:wght@900&family=Montserrat:wght@900&family=Playfair+Display:ital,wght@1,800;1,900&display=block" rel="stylesheet">
+<style>
+  /* 1920×1080 сахна. Браузерде экранға сыйғызу үшін масштабталады */
+  html, body { margin: 0; background: #111; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #fff;
+           transform-origin: 0 0; font-family: "Pixelify Sans", monospace; font-weight: 700; color: #000; }
+  .abs { position: absolute; }
+  .label { font-size: 30px; letter-spacing: .5px; }
+  .box { border: 3px solid #000; border-radius: 4px; height: 40px; box-sizing: border-box;
+         display: flex; align-items: center; padding: 0 12px; font-size: 22px; }
+  .box.dark { background: #000; color: #fff; justify-content: space-between; }
+  .track { height: 8px; background: #ddd; border-radius: 4px; border: 2px solid #000; }
+  .fill { position: absolute; left: 0; top: 0; height: 100%; background: #5a2fd8; border-radius: 4px; }
+  .knob { position: absolute; width: 26px; height: 26px; border-radius: 50%; background: #000; top: -11px; margin-left: -13px; }
+  .val { font-size: 30px; }
+  .check { width: 30px; height: 30px; border: 3px solid #222; border-radius: 4px; box-sizing: border-box; }
+  .toggle { width: 26px; height: 26px; border: 3px solid #000; border-radius: 6px; box-sizing: border-box; }
+  .toggle.on { background: #e0332b; border-color: #e0332b; }
+  #cursor { width: 40px; height: 40px; transform-origin: 4px 4px; pointer-events: none; }
+  canvas { position: absolute; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="mini" class="abs" width="330" height="150" style="left:105px;top:100px"></canvas>
+  <div class="abs label" style="right:110px;top:70px;font-size:30px">▪ Theme : Variety</div>
+
+  <div id="panel">
+    <div class="abs label" style="left:115px;top:285px">Upload Date</div>
+    <div class="abs box dark" style="left:110px;top:325px;width:330px"><span>2026.10.31</span><span>▾</span></div>
+    <div class="abs box" style="left:110px;top:375px;width:160px">Import</div>
+    <div class="abs box" style="left:280px;top:375px;width:160px">Export</div>
+
+    <div class="abs label" style="left:115px;top:430px">Bitmap</div>
+    <div id="chk" class="abs check" style="left:405px;top:434px">
+      <svg id="chkmark" viewBox="0 0 24 24" width="24" height="24" style="display:none"><path d="M4 12l5 5L20 6" stroke="#e0332b" stroke-width="4" fill="none" stroke-linecap="square"/></svg>
+    </div>
+
+    <div class="abs label" style="left:115px;top:495px">Color</div>
+    <div id="bmTrack" class="abs track" style="left:125px;top:545px;width:270px"><div class="fill" style="background:linear-gradient(90deg,#111,#e3172d,#ff4fa3,#3d8bff,#f5c518)"></div><div class="knob"></div></div>
+    <div id="bmVal" class="abs val" style="left:410px;top:526px">0</div>
+
+    <div class="abs label" style="left:115px;top:580px">Variety</div>
+    <div id="vaTrack" class="abs track" style="left:125px;top:630px;width:270px"><div class="fill"></div><div class="knob"></div></div>
+    <div id="vaVal" class="abs val" style="left:410px;top:611px">0</div>
+
+    <div class="abs label" style="left:115px;top:670px">Decorate</div>
+    <div class="abs label" style="left:120px;top:715px;font-size:24px">Star</div>
+    <div id="tStar" class="abs toggle" style="left:225px;top:718px"></div>
+    <div class="abs label" style="left:285px;top:715px;font-size:24px">Bolt</div>
+    <div id="tBolt" class="abs toggle" style="left:405px;top:718px"></div>
+    <div class="abs label" style="left:120px;top:755px;font-size:24px">Gem</div>
+    <div id="tHeart" class="abs toggle" style="left:225px;top:758px"></div>
+    <div class="abs label" style="left:285px;top:755px;font-size:24px">Doodle</div>
+    <div id="tDate" class="abs toggle" style="left:405px;top:758px"></div>
+
+    <div class="abs label" style="left:115px;top:810px">SNS</div>
+    <div class="abs box dark" style="left:110px;top:850px;width:330px"><span>Instagram</span><span>▾</span></div>
+    <div class="abs box" style="left:110px;top:900px;width:280px">@puddin_show</div>
+    <div class="abs label" style="left:405px;top:900px">✕</div>
+  </div>
+
+  <canvas id="logo" width="1100" height="480" style="left:600px;top:290px"></canvas>
+  <div id="foot" class="abs" style="left:600px;width:1100px;top:930px;text-align:center;font-size:28px">(HQ SHOW)</div>
+  <canvas id="card" width="1600" height="400" style="left:350px;top:350px"></canvas>
+  <canvas id="glitch" width="1920" height="1080" style="left:0;top:0"></canvas>
+
+  <svg id="cursor" class="abs" viewBox="0 0 20 20"><path d="M2 1 L2 16 L6 12 L9 18 L12 17 L9 11 L15 11 Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+
+<script>
+const DURATION = 9.0, FPS = 30;
+const $ = id => document.getElementById(id);
+
+// ---------- көмекші функциялар ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const backOut = x => { const c = 2.2; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rng(seed) { // mulberry32: бір seed → әрдайым бірдей кездейсоқ сандар
+  let s = seed >>> 0;
+  return () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ x >>> 15, x | 1);
+    x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+}
+
+// ---------- пиксельдеу: кіші канваста салып, үлкейтіп көрсету ----------
+const low = document.createElement('canvas');
+const lctx = low.getContext('2d', { willReadFrequently: true });
+function pixelDraw(dst, dx, dy, dw, dh, res, draw, { threshold = true, smooth = false } = {}) {
+  const lw = Math.max(2, Math.round(res)), lh = Math.max(2, Math.round(res * dh / dw));
+  low.width = lw; low.height = lh;
+  lctx.setTransform(lw / dw, 0, 0, lh / dh, 0, 0);
+  lctx.clearRect(0, 0, dw, dh);
+  draw(lctx);
+  if (threshold) { // жұмсақ шеттерді алып тастап, таза пиксель қалдырамыз
+    const im = lctx.getImageData(0, 0, lw, lh), d = im.data;
+    for (let i = 3; i < d.length; i += 4) d[i] = d[i] > 110 ? 255 : 0;
+    lctx.putImageData(im, 0, 0);
+  }
+  dst.imageSmoothingEnabled = smooth;
+  dst.drawImage(low, 0, 0, lw, lh, dx, dy, dw, dh);
+}
+
+// ---------- логотип ----------
+const BASE = ['Archivo Black', '400'];
+const ALT = [['DM Serif Display', '400'], ['Space Mono', '700'], ['Silkscreen', '700'], ['Rubik Mono One', '400'], ['Unbounded', '900']];
+const LINES = [{ text: 'HARLEY', y: 250, h: 245 }, { text: 'QUINNSHOW', y: 440, h: 165 }];
+const LW = 1100, LH = 480, TARGET_W = 900;
+const RED = '#e3172d', SERIF = ['DM Serif Display', '400'], PLAY = ['Playfair Display', 'italic 900'], MONO = ['Rubik Mono One', '400'];
+
+// Variety тоқтағаннан кейінгі «дизайн» нұсқасы: әр әріптің өз мінезі бар.
+// s — өлшем (абсурд: бірі дәу, бірі кішкентай), yo — жоғары/төмен ығысу (px)
+const DESIGN = [
+  [{ f: BASE, s: 1.0 }, { f: SERIF, color: RED, s: .62, yo: -85 }, { f: BASE, style: 'outline', s: 1.45, yo: 6 },
+   { f: BASE, style: 'harlequin', s: 1.15, yo: 10 }, { f: MONO, rot: -.16, s: .66, yo: -60 }, { f: PLAY, s: 1.7, yo: 4 }],
+  [{ f: PLAY, color: RED, s: 1.6, yo: 22 }, { f: BASE, style: 'invert', s: .62, yo: -55 }, { f: ['Silkscreen', '700'], s: .9 },
+   { f: BASE, s: 1.3, yo: 8 }, { f: BASE, color: RED, s: .62, yo: -62 }, { f: SERIF, s: 1.2, yo: 14 },
+   { f: BASE, style: 'harlequin', s: 1.05, yo: 4 }, { f: BASE, shape: 'heart', color: RED, s: 1.35, yo: 10 },
+   { f: MONO, rot: .16, s: .62, yo: -58 }],
+];
+const STYLES = ['outline', 'invert', 'harlequin', 'fill'];
+
+let HQ; // арлекин ромбтары (қызыл/қара) — әріп ішіне құйылатын паттерн
+function harlequin(c) {
+  if (!HQ) {
+    HQ = document.createElement('canvas'); HQ.width = HQ.height = 36; const g = HQ.getContext('2d');
+    g.fillStyle = '#111'; g.fillRect(0, 0, 36, 36); g.fillStyle = RED;
+    g.beginPath(); g.moveTo(18, 0); g.lineTo(36, 18); g.lineTo(18, 36); g.lineTo(0, 18); g.closePath(); g.fill();
+  }
+  return c.createPattern(HQ, 'repeat');
+}
+
+function drawLetter(c, L, x, y, size) {
+  c.font = `${L.f[1]} ${size}px "${L.f[0]}"`;
+  const m = c.measureText(L.ch), w = m.width, asc = m.actualBoundingBoxAscent, desc = m.actualBoundingBoxDescent;
+  const col = L.color || '#000';
+  c.save(); c.translate(x + w / 2, y - asc / 2); c.rotate(L.rot || 0); c.translate(-w / 2, asc / 2);
+  c.lineJoin = 'round';
+  if (L.shape === 'heart') { // O әрпінің орнына жүрек
+    const k = w / 95; c.fillStyle = L.style === 'harlequin' ? harlequin(c) : col; heart(c, w / 2, -asc / 2 + 8 * k, k);
+    c.lineWidth = size * .03; c.strokeStyle = '#000'; c.stroke();
+  } else if (L.style === 'outline') { c.lineWidth = size * .06; c.strokeStyle = col; c.strokeText(L.ch, 0, 0); }
+  else if (L.style === 'invert') {
+    c.fillStyle = col; c.fillRect(-size * .04, -asc - size * .06, w + size * .08, asc + desc + size * .12);
+    c.fillStyle = '#fff'; c.fillText(L.ch, 0, 0);
+  } else if (L.style === 'harlequin') {
+    c.fillStyle = harlequin(c); c.fillText(L.ch, 0, 0);
+    c.lineWidth = size * .025; c.strokeStyle = '#000'; c.strokeText(L.ch, 0, 0);
+  } else { c.fillStyle = col; c.fillText(L.ch, 0, 0); }
+  c.restore();
+}
+
+const PAL = ['#e3172d', '#ff4fa3', '#3d8bff', '#f5c518', '#7a3fb0', '#18b26b', '#111'];
+// Variety → шрифт/пішін/бұрылыс, Color → түс/толтыру. Сырғытқанда кездейсоқ, тоқтағанда DESIGN.
+function drawLogoText(c, o) {
+  const v = o.variety / 30, cv = o.color / 40;
+  LINES.forEach((line, li) => {
+    const letters = [...line.text].map((ch, i) => {
+      const D = DESIGN[li][i];
+      let L;
+      if (o.designedFont) L = { ch, f: D.f, s: D.s || 1, rot: D.rot || 0, dy: 0, yo: D.yo || 0, shape: D.shape };
+      else {
+        const r = rng(o.seed * 131 + li * 17 + i * 7 + 3);
+        const flip = r(), font = ALT[Math.floor(r() * ALT.length)], lower = r(), sj = r(), yj = r(), rot = r();
+        L = { ch: lower < v * .7 ? ch.toLowerCase() : ch, f: flip < v ? font : BASE,
+              s: 1 + (sj - .5) * v * .7, dy: (yj - .5) * v * 60, rot: (rot - .5) * v * .5 };
+      }
+      if (o.designedColor) { L.color = D.color || '#000'; L.style = D.style || 'fill'; }
+      else {
+        const r = rng(o.colorSeed * 97 + li * 13 + i * 5 + 1);
+        const pc = r(), col = PAL[Math.floor(r() * PAL.length)], ps = r(), sty = STYLES[Math.floor(r() * STYLES.length)];
+        L.color = pc < cv ? col : '#000'; L.style = ps < cv * .7 ? sty : 'fill';
+      }
+      return L;
+    });
+    let total = 0;
+    letters.forEach(L => {
+      c.font = `${L.f[1]} ${100 * L.s}px "${L.f[0]}"`;
+      L.w = c.measureText(L.ch).width + (L.style === 'invert' ? 10 : 0); total += L.w;
+    });
+    const maxS = Math.max(1, ...letters.map(L => L.s)); // ең дәу әріп канвастан шықпасын
+    const k = Math.min(TARGET_W / total, line.h / (72 * maxS));
+    let x = (LW - total * k) / 2;
+    letters.forEach(L => {
+      drawLetter(c, L, x + (L.style === 'invert' ? 5 * k : 0), line.y + L.dy * k / 3 + (L.yo || 0), 100 * L.s * k);
+      x += L.w * k;
+    });
+  });
+}
+
+function star(c, x, y, r) {
+  c.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * .22 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  c.closePath(); c.fill();
+}
+function bolt(c, x, y, s) {
+  const p = [[0, 0], [60, -10], [30, 45], [70, 40], [-5, 140], [20, 70], [-20, 75]];
+  c.beginPath(); p.forEach(([a, b]) => c.lineTo(x + a * s, y + b * s)); c.closePath(); c.fill();
+}
+function heart(c, x, y, s) {
+  c.beginPath(); c.moveTo(x, y + 30 * s);
+  c.bezierCurveTo(x - 60 * s, y - 15 * s, x - 25 * s, y - 55 * s, x, y - 25 * s);
+  c.bezierCurveTo(x + 25 * s, y - 55 * s, x + 60 * s, y - 15 * s, x, y + 30 * s); c.fill();
+}
+function diamond(c, x, y, s) {
+  c.beginPath(); c.moveTo(x, y - 45 * s); c.lineTo(x + 30 * s, y); c.lineTo(x, y + 45 * s); c.lineTo(x - 30 * s, y); c.closePath(); c.fill();
+}
+function mallet(c, x, y, s, rot) { // Харлидің балғасы
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.lineWidth = 4; c.strokeStyle = '#000';
+  c.fillStyle = '#7a4a2a'; c.fillRect(-6, 0, 12, 90); c.strokeRect(-6, 0, 12, 90);
+  c.fillStyle = RED; c.fillRect(-45, -30, 45, 40); c.strokeRect(-45, -30, 45, 40);
+  c.fillStyle = '#111'; c.fillRect(0, -30, 45, 40); c.strokeRect(0, -30, 45, 40);
+  c.restore();
+}
+// age = тоггл басылғаннан бергі уақыт; әр топтағы стикерлер кезекпен «секіріп» шығады
+const popIn = (age, k) => age < 0 ? 0 : backOut(seg(age, k * .06, k * .06 + .25));
+function drawDeco(c, d) {
+  [[95, 60, 70], [1035, 330, 40], [990, 282, 20], [560, 38, 26], [40, 300, 22], [300, 466, 16]]
+    .forEach(([x, y, r], k) => { const p = popIn(d.star, k); if (p) { c.fillStyle = '#000'; star(c, x, y, r * p); } });
+  [[945, -5, 1.15, '#000'], [18, 140, .7, RED], [1040, 372, .55, '#000']]
+    .forEach(([x, y, s, col], k) => { const p = popIn(d.bolt, k); if (p) { c.fillStyle = col; bolt(c, x, y, s * p); } });
+  [[60, 400, 1, RED], [110, 447, .55, '#111'], [1062, 175, .7, RED], [1035, 225, .4, '#111'], [470, 22, .45, RED], [640, 22, .35, '#111']]
+    .forEach(([x, y, s, col], k) => { const p = popIn(d.gem, k); if (p) { c.fillStyle = col; diamond(c, x, y, s * p); } });
+  let p = popIn(d.doodle, 0);
+  if (p) { c.save(); c.translate(850, 466); c.rotate(-.06); c.scale(p, p); c.fillStyle = RED;
+    c.font = '400 40px "Archivo Black"'; c.textAlign = 'center'; c.fillText('HA HA HA!', 0, 0); c.restore(); }
+  p = popIn(d.doodle, 1); if (p) mallet(c, 350, 30, .85 * p, .9);
+  p = popIn(d.doodle, 2);
+  if (p) { c.lineWidth = 5; c.strokeStyle = '#000'; c.beginPath();
+    [[505, 466], [540, 466]].forEach(([x, y]) => { const r = 10 * p; c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); });
+    c.stroke(); }
+}
+
+// ---------- сол жақ жоғарғы мини-логотип: Готэм кейіпкерлері ----------
+function outline(c) { c.lineWidth = 3; c.strokeStyle = '#000'; c.fill(); c.stroke(); }
+function oval(c, x, y, rx, ry, color) { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); outline(c); }
+function dot(c, x, y, rx, ry, color = "#000") { c.fillStyle = color; c.beginPath(); c.ellipse(x, y, rx, ry || rx, 0, 0, 7); c.fill(); }
+// пішін + ішіндегі көлеңке (clip) + контур
+function shape(c, path, fill, shade) {
+  c.fillStyle = fill; path(c); c.fill();
+  if (shade) { c.save(); path(c); c.clip(); shade(c); c.restore(); }
+  path(c); c.lineWidth = 3; c.strokeStyle = '#000'; c.stroke();
+}
+function line(c, pts, w = 2, col = '#000') {
+  c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke();
+}
+// Референс стилі: ақ-қара контурлы чиби, иық пен қол белгісі, тек қызыл акцент
+function torso(c, x, top, w) {
+  c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - w, 101); c.quadraticCurveTo(x - w, top + 4, x - w * .45, top);
+  c.lineTo(x + w * .45, top); c.quadraticCurveTo(x + w, top + 4, x + w, 101); c.closePath(); outline(c);
+}
+function hand(c, x, y, rot, kind) { // peace / point / thumb
+  c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 2.2;
+  c.beginPath(); c.rect(-8, 9, 16, 9); c.fill(); c.stroke(); // жең
+  const finger = (a, len) => { c.save(); c.rotate(a); c.beginPath(); c.roundRect(-2.6, -len, 5.2, len + 4, 2.6); c.fill(); c.stroke(); c.restore(); };
+  if (kind === 'peace') { finger(-.3, 13); finger(.22, 13); }
+  else if (kind === 'point') finger(0, 14);
+  else { c.save(); c.translate(-5, 2); c.rotate(-.35); c.beginPath(); c.roundRect(-2.8, -12, 5.6, 14, 2.8); c.fill(); c.stroke(); c.restore(); }
+  c.beginPath(); c.roundRect(-7, -2, 14, 12, 4); c.fill(); c.stroke();
+  c.lineWidth = 1.2; c.beginPath(); c.moveTo(-4, 3); c.lineTo(4, 3); c.stroke();
+  c.restore();
+}
+const GANG = [
+  (c, x) => { // Dr. Psycho: костюм + қызыл бабочка, саусағын самайына тіреген
+    torso(c, x, 74, 27);
+    line(c, [[x - 9, 74], [x, 92]], 2); line(c, [[x + 9, 74], [x, 92]], 2); dot(c, x, 96, 1.4);
+    c.fillStyle = '#e3172d'; c.beginPath(); c.moveTo(x, 77); c.lineTo(x - 8, 73); c.lineTo(x - 8, 81); c.closePath();
+    c.moveTo(x, 77); c.lineTo(x + 8, 73); c.lineTo(x + 8, 81); c.closePath(); c.fill(); c.lineWidth = 1.5; c.stroke();
+    oval(c, x - 22, 50, 4, 6, '#fff'); oval(c, x + 22, 50, 4, 6, '#fff');
+    oval(c, x, 47, 22, 24, '#fff');
+    line(c, [[x - 12, 29], [x - 6, 27]], 1.5); line(c, [[x - 14, 33], [x - 9, 31]], 1.5);
+    c.fillStyle = '#000'; c.beginPath(); c.moveTo(x - 16, 38); c.lineTo(x - 3, 43); c.lineTo(x - 4, 46); c.lineTo(x - 16, 42); c.fill();
+    c.beginPath(); c.moveTo(x + 16, 38); c.lineTo(x + 3, 43); c.lineTo(x + 4, 46); c.lineTo(x + 16, 42); c.fill();
+    dot(c, x - 8, 49, 3, 3.5); dot(c, x + 9, 49, 3, 3.5); dot(c, x - 9, 48, 1, 1, '#fff'); dot(c, x + 8, 48, 1, 1, '#fff');
+    line(c, [[x - 1, 52], [x + 2, 57], [x - 1, 58]], 1.5);
+    c.save(); c.translate(x, 50); c.scale(.7, .7); c.fillStyle = '#000'; c.beginPath(); c.moveTo(0, 15);
+    c.quadraticCurveTo(-14, 9, -24, 19); c.quadraticCurveTo(-29, 11, -22, 8); c.quadraticCurveTo(-30, 8, -28, 19);
+    c.quadraticCurveTo(-14, 27, 0, 20); c.quadraticCurveTo(14, 27, 28, 19); c.quadraticCurveTo(30, 8, 22, 8);
+    c.quadraticCurveTo(29, 11, 24, 19); c.quadraticCurveTo(14, 9, 0, 15); c.fill(); c.restore();
+    line(c, [[x - 3, 66], [x + 3, 66]], 1.5);
+    hand(c, x + 24, 36, -.55, 'point');
+    line(c, [[x + 33, 22], [x + 37, 17]], 1.5); line(c, [[x + 37, 27], [x + 43, 25]], 1.5);
+  },
+  (c, x) => { // Clayface: ағып тұрған балшық, штрих көлеңке, бас бармақ
+    torso(c, x, 72, 28);
+    [[x - 14, 82], [x + 10, 86], [x + 18, 78]].forEach(([a, b]) => line(c, [[a, b], [a, b + 8]], 1.5));
+    c.save(); c.translate(x, 6); c.scale(.72, .72);
+    const blob = c => { c.beginPath();
+      c.moveTo(-30, 92); c.bezierCurveTo(-38, 40, -22, 22, -2, 25); c.bezierCurveTo(8, 18, 20, 30, 22, 28);
+      c.bezierCurveTo(36, 40, 36, 60, 31, 92);
+      c.lineTo(24, 86); c.lineTo(18, 97); c.lineTo(10, 87); c.lineTo(-2, 99); c.lineTo(-10, 88); c.lineTo(-20, 96); c.closePath(); };
+    shape(c, blob, '#fff', c => { for (let k = 0; k < 4; k++) line(c, [[-36 + k * 3, 62 + k * 7], [-30 + k * 3, 54 + k * 7]], 1.6); });
+    c.restore();
+    oval(c, x - 8, 42, 7, 7, '#fff'); dot(c, x - 7, 43, 3); dot(c, x - 8, 42, 1, 1, '#fff');
+    oval(c, x + 9, 44, 4, 4, '#fff'); dot(c, x + 9, 45, 2);
+    line(c, [[x + 4, 40], [x + 14, 42]], 2);
+    oval(c, x + 1, 52, 5, 4, '#fff');
+    c.fillStyle = '#000'; c.beginPath(); c.moveTo(x - 12, 58); c.quadraticCurveTo(x, 57, x + 12, 58); c.quadraticCurveTo(x, 70, x - 12, 58); c.fill();
+    c.fillStyle = '#fff'; c.fillRect(x - 8, 58, 16, 2.5);
+    hand(c, x - 22, 70, -.15, 'thumb');
+  },
+  (c, x) => { // King Shark: худи, қара ауыз + тістер, peace
+    torso(c, x, 74, 29);
+    line(c, [[x - 5, 76], [x - 6, 90]], 1.5); line(c, [[x + 5, 76], [x + 6, 90]], 1.5);
+    dot(c, x - 6, 91, 1.6); dot(c, x + 6, 91, 1.6);
+    c.save(); c.translate(x, 3); c.scale(.78, .78);
+    const head = c => { c.beginPath(); c.moveTo(-1, 11); c.lineTo(11, 32);
+      c.bezierCurveTo(34, 36, 35, 80, 29, 93); c.lineTo(-29, 93); c.bezierCurveTo(-35, 80, -34, 36, -11, 32); c.closePath(); };
+    shape(c, head, '#fff', c => { for (let k = -40; k < 40; k += 5) line(c, [[k, 34], [k + 6, 26]], 1.4); line(c, [[-40, 40], [40, 40]], 2); });
+    [-1, 1].forEach(d => [0, 6].forEach(o => line(c, [[d * (26 - o * .3), 52 + o], [d * (22 - o * .3), 58 + o]], 2)));
+    dot(c, -18, 48, 3.5); dot(c, 18, 48, 3.5); dot(c, -19, 47, 1.2, 1.2, '#fff'); dot(c, 17, 47, 1.2, 1.2, '#fff');
+    line(c, [[-25, 42], [-13, 46]], 3); line(c, [[25, 42], [13, 46]], 3);
+    c.fillStyle = '#000'; c.beginPath(); c.moveTo(-22, 60); c.quadraticCurveTo(0, 56, 22, 60); c.quadraticCurveTo(17, 86, 0, 86); c.quadraticCurveTo(-17, 86, -22, 60); c.fill();
+    c.fillStyle = '#fff';
+    for (let k = -18; k < 18; k += 6) { c.beginPath(); c.moveTo(k, 61); c.lineTo(k + 6, 61); c.lineTo(k + 3, 69); c.closePath(); c.fill(); }
+    for (let k = -12; k < 12; k += 6) { c.beginPath(); c.moveTo(k, 84); c.lineTo(k + 6, 84); c.lineTo(k + 3, 77); c.closePath(); c.fill(); }
+    c.restore();
+    hand(c, x + 25, 68, .25, 'peace');
+  },
+  (c, x) => { // Harley Quinn: құйрықтар, маска, бір көзін қысқан, peace + ромб белгі
+    torso(c, x, 76, 26);
+    line(c, [[x - 10, 76], [x - 3, 86]], 2); line(c, [[x + 10, 76], [x + 3, 86]], 2);
+    c.fillStyle = '#e3172d'; c.beginPath(); c.moveTo(x + 14, 81); c.lineTo(x + 20, 89); c.lineTo(x + 14, 97); c.lineTo(x + 8, 89); c.closePath(); c.fill();
+    [[-1, '#e3172d'], [1, '#111']].forEach(([d, tip]) => {
+      const pig = c => { c.beginPath(); c.ellipse(x + d * 27, 56, 7, 15, d * -.25, 0, 7); };
+      shape(c, pig, '#fff', c => dot(c, x + d * 31, 70, 11, 10, tip));
+      line(c, [[x + d * 25, 49], [x + d * 28, 62]], 1.3);
+      c.fillStyle = '#000'; c.fillRect(x + d * 24 - 4, 40, 8, 4);
+    });
+    oval(c, x, 50, 21, 23, '#fff');
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x - 21, 46); c.quadraticCurveTo(x - 19, 24, x, 26); c.quadraticCurveTo(x + 19, 24, x + 21, 46);
+    c.lineTo(x + 15, 38); c.lineTo(x + 10, 43); c.lineTo(x + 5, 36); c.lineTo(x, 41); c.lineTo(x - 6, 36); c.lineTo(x - 11, 43); c.lineTo(x - 16, 38); c.closePath(); outline(c);
+    line(c, [[x - 4, 29], [x - 7, 35]], 1.2); line(c, [[x + 6, 29], [x + 9, 35]], 1.2);
+    c.fillStyle = '#000'; c.beginPath(); c.moveTo(x - 19, 49); c.quadraticCurveTo(x - 9, 43, x, 50); c.quadraticCurveTo(x + 9, 43, x + 19, 49);
+    c.quadraticCurveTo(x + 11, 60, x, 54); c.quadraticCurveTo(x - 11, 60, x - 19, 49); c.fill();
+    line(c, [[x - 12, 51], [x - 8, 49], [x - 4, 51]], 1.6, '#fff');
+    dot(c, x + 8, 51, 3.5, 3, '#fff'); dot(c, x + 8.5, 51, 1.8);
+    c.fillStyle = '#000'; c.beginPath(); c.moveTo(x + 13, 57); c.lineTo(x + 15, 60); c.lineTo(x + 13, 63); c.lineTo(x + 11, 60); c.fill();
+    c.fillStyle = '#e3172d'; c.beginPath(); c.moveTo(x - 6, 64); c.quadraticCurveTo(x, 62, x + 6, 64); c.quadraticCurveTo(x, 70, x - 6, 64); c.fill();
+    hand(c, x - 22, 64, -.3, 'peace');
+  },
+];
+function drawMini() {
+  const m = $('mini').getContext('2d'); m.clearRect(0, 0, 330, 150);
+  pixelDraw(m, 0, 0, 330, 150, 220, c => {
+    [48, 120, 196, 272].forEach((x, i) => GANG[i](c, x));
+    c.fillStyle = '#000';
+    c.save(); c.transform(1, 0, -.35, 1, 40, 0);
+    c.font = '400 40px "Archivo Black"'; c.fillText('GOTHAM', 45, 135); c.restore();
+    c.fillRect(10, 100, 310, 4); c.fillRect(0, 140, 310, 4);
+  });
+}
+
+// ---------- соңғы титр ----------
+const CARD = [
+  // соңғы титр: бір шрифт, контурсыз, тек өлшем мен бір қызыл акцент
+  { text: 'EP 01 — Gotham, 2:00 AM', font: 'italic 800 34px "Playfair Display"', color: '#111', stroke: null, y: 90, rot: 0, t0: 6.45 },
+  { text: 'Harley Quinn', font: 'italic 800 104px "Playfair Display"', color: '#e3172d', stroke: null, y: 190, rot: 0, t0: 6.7 },
+  { text: '’til death do us part', font: 'italic 800 46px "Playfair Display"', color: '#111', stroke: null, y: 290, rot: 0, t0: 6.95 },
+];
+function drawCard(t) {
+  const k = $('card').getContext('2d'); k.clearRect(0, 0, 1600, 400);
+  CARD.forEach(L => {
+    const p = seg(t, L.t0, L.t0 + .5); if (p <= 0) return;
+    const font = L.font, size = parseFloat(font.match(/(\d+)px/)[1]);
+    k.font = font; const w = k.measureText(L.text).width + 60, h = size * 1.9;
+    const res = lerp(w / 26, w, ease(p)); // пиксельдер ірі → толық анық
+    pixelDraw(k, (1600 - w) / 2, L.y - h / 2, w, h, res, c => {
+      c.font = font; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.translate(w / 2, h / 2); c.rotate(L.rot * backOut(p));
+      if (L.stroke) { c.lineWidth = 12; c.lineJoin = 'round'; c.strokeStyle = L.stroke; c.strokeText(L.text, 0, 0); }
+      c.fillStyle = L.color; c.fillText(L.text, 0, 0);
+    }, { threshold: p < 1, smooth: p >= 1 });
+  });
+}
+
+// ---------- уақыт сызығы ----------
+const SL = { bm: { el: $('bmTrack'), max: 50 }, va: { el: $('vaTrack'), max: 50 } };
+function knobXY(s, v) { const r = SL[s].el; return [r.offsetLeft + r.offsetWidth * v / SL[s].max, r.offsetTop + 4]; }
+function center(id) { const e = $(id); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; }
+
+function state(t) {
+  let color = 0; // Color: 0 → 40 (түстер хаосы) → 18 (Харлидің қызыл-қарасы)
+  if (t >= 1.3 && t < 1.9) color = 40 * ease(seg(t, 1.3, 1.9));
+  else if (t >= 1.9 && t < 2.1) color = 40;
+  else if (t >= 2.1) color = lerp(40, 18, ease(seg(t, 2.1, 2.4)));
+  let variety = 0;
+  if (t >= 2.8 && t < 3.5) variety = 22 * ease(seg(t, 2.8, 3.5));
+  else if (t >= 3.5 && t < 3.8) variety = 22;
+  else if (t >= 3.8) variety = lerp(22, 12, ease(seg(t, 3.8, 4.2)));
+  return {
+    gray: t >= .85, color: Math.round(color), variety: Math.round(variety),
+    seed: Math.floor(t * 12), colorSeed: Math.floor(t * 12), // сырғытқанда «дірілдейді»
+    designedColor: t >= 2.4, designedFont: t >= 4.2,
+    deco: { star: t - 4.65, bolt: t - 4.95, gem: t - 5.25, doodle: t - 5.55 },
+  };
+}
+
+function cursorAt(t, s) {
+  const start = [1500, 780], away = [1500, 260];
+  const chk = center('chk');
+  const path = [
+    [0.3, 0.8, start, chk],
+    [0.9, 1.3, chk, knobXY('bm', 0)],
+    [2.5, 2.8, knobXY('bm', 18), knobXY('va', 0)],
+    [4.3, 4.6, knobXY('va', 12), center('tStar')],
+    [4.7, 4.9, center('tStar'), center('tBolt')],
+    [5.0, 5.2, center('tBolt'), center('tHeart')],
+    [5.3, 5.5, center('tHeart'), center('tDate')],
+    [5.6, 5.9, center('tDate'), away],
+  ];
+  if (t < .3) return start;
+  if (t >= 1.3 && t < 2.5) return knobXY('bm', s.color);
+  if (t >= 2.8 && t < 4.3) return knobXY('va', s.variety);
+  for (let i = 0; i < path.length; i++) {
+    const [a, b, p, q] = path[i];
+    if (t < a) return path[i - 1] ? path[i - 1][3] : start;
+    if (t <= b) { const k = ease(seg(t, a, b)); return [lerp(p[0], q[0], k), lerp(p[1], q[1], k)]; }
+  }
+  return away;
+}
+const CLICKS = [.85, 4.65, 4.95, 5.25, 5.55];
+function pressed(t) { return CLICKS.some(c => Math.abs(t - c) < .07) || (t > 1.25 && t < 2.45) || (t > 2.75 && t < 4.25); }
+
+function setSlider(id, valId, v, max) {
+  const tr = $(id); tr.querySelector('.fill').style.width = (v / max * 100) + '%';
+  tr.querySelector('.knob').style.left = (v / max * 100) + '%'; $(valId).textContent = v;
+}
+
+const logoCtx = $('logo').getContext('2d'), gctx = $('glitch').getContext('2d');
+const REGIONS = [[100, 270, 400, 680], [560, 240, 1180, 740]]; // глитч басатын аймақтар
+
+function render(t) {
+  const s = state(t);
+  // панель
+  $('chkmark').style.display = s.gray ? 'block' : 'none';
+  setSlider('bmTrack', 'bmVal', s.color, 50);
+  setSlider('vaTrack', 'vaVal', s.variety, 50);
+  [['tStar', 'star'], ['tBolt', 'bolt'], ['tHeart', 'gem'], ['tDate', 'doodle']]
+    .forEach(([id, k]) => $(id).classList.toggle('on', s.deco[k] >= 0));
+
+  // логотип
+  logoCtx.clearRect(0, 0, LW, LH);
+  pixelDraw(logoCtx, 0, 0, LW, LH, s.gray ? 230 : 70, c => {
+    c.textBaseline = 'alphabetic'; drawLogoText(c, s); drawDeco(c, s.deco);
+  }, { threshold: s.gray, smooth: !s.gray });
+
+  // глитч өтпелі кезеңі
+  const SWITCH = 6.4, g = seg(t, 5.9, 6.85);
+  const showCard = t >= SWITCH;
+  $('panel').style.opacity = showCard ? 0 : 1;
+  $('logo').style.opacity = showCard ? 0 : 1;
+  $('foot').style.opacity = showCard ? 0 : 1;
+  $('card').style.opacity = showCard ? 1 : 0;
+  if (!showCard && t > 5.9) { // логотипті жолақтарға бөліп жылжыту
+    const r = rng(Math.floor(t * FPS) * 9 + 1), tmp = logoCtx.getImageData(0, 0, LW, LH);
+    logoCtx.clearRect(0, 0, LW, LH);
+    for (let y = 0; y < LH; y += 24) logoCtx.putImageData(tmp, Math.round((r() - .5) * 120 * g), 0, 0, y, LW, 24);
+  }
+  drawCard(t);
+
+  gctx.clearRect(0, 0, 1920, 1080);
+  if (g > 0 && g < 1) {
+    const d = g < .5 ? g / .5 : (1 - g) / .5, r = rng(Math.floor(t * FPS) * 31 + 5);
+    REGIONS.forEach(([x, y, w, h]) => {
+      if (d > .9) { gctx.fillStyle = '#fff'; gctx.fillRect(x, y, w, h); return; }
+      for (let i = 0; i < d * 260; i++) {
+        gctx.fillStyle = r() < .12 * (1 - d) + .04 ? '#000' : '#fff';
+        const bw = (1 + Math.floor(r() * 9)) * 16, bh = (1 + Math.floor(r() * 4)) * 12;
+        gctx.fillRect(x + Math.floor(r() * w / 16) * 16, y + Math.floor(r() * h / 12) * 12, bw, bh);
+      }
+    });
+  }
+
+  // курсор
+  const cur = $('cursor'), [cx, cy] = cursorAt(t, s);
+  cur.style.display = t > 5.95 ? 'none' : 'block';
+  cur.style.left = (cx - 4) + 'px'; cur.style.top = (cy - 4) + 'px';
+  cur.style.transform = pressed(t) ? 'scale(.82)' : 'none';
+}
+
+// ---------- іске қосу ----------
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $('stage').style.transform = `scale(${k})`; }
+window.ready = (async () => {
+  const sample = 'HARLEYQUINSHOWharleyquinshow0123456789.「」EPГотэмтүнгіХарлиКвиннбалғасынжоғалтқанбір';
+  await Promise.all([BASE, ...ALT].map(([f, w]) => document.fonts.load(`${w} 40px "${f}"`, sample)));
+  await document.fonts.load('700 30px "Pixelify Sans"');
+  await document.fonts.load('italic 800 40px "Playfair Display"', sample);
+  await document.fonts.load('italic 900 40px "Playfair Display"', sample);
+  await document.fonts.ready;
+  drawMini();
+})();
+window.render = render;
+window.DURATION = DURATION; window.FPS = FPS;
+
+if (!location.search.includes('capture')) {
+  fit(); addEventListener('resize', fit);
+  window.ready.then(() => {
+    const t0 = performance.now();
+    const loop = now => { render(((now - t0) / 1000) % (DURATION + .8)); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+  });
+}
+</script>
+</body>
+</html>

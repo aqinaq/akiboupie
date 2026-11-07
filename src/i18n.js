@@ -1,7 +1,7 @@
 import { translations } from './translations.js'
 export const LANGUAGE_KEY = 'akbope-language'
 export function readLanguage(storage) {
-  try { return (storage ?? globalThis.localStorage)?.getItem(LANGUAGE_KEY) === 'en' ? 'en' : 'kk' } catch { return 'kk' }
+  try { return (storage ?? globalThis.localStorage)?.getItem(LANGUAGE_KEY) === 'kk' ? 'kk' : 'en' } catch { return 'en' }
 }
 const requested = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('lang')
 export const language = ['kk', 'en'].includes(requested) ? requested : readLanguage()

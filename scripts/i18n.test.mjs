@@ -2,14 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { t, format, readLanguage, localHref, LANGUAGE_KEY } from '../src/i18n.js'
-import { projectCopyKK } from '../src/projects.kk.js'
-import { projects } from '../src/projects.js'
+import { projectCopyKK, localizeProject } from '../src/projects.kk.js'
+import { projects as defaultProjects } from '../src/projects.js'
+const projects = defaultProjects.map(localizeProject)
 
 test('language defaults, persistence and unavailable storage', () => {
-  assert.equal(readLanguage({ getItem: () => null }), 'kk')
+  assert.equal(readLanguage({ getItem: () => null }), 'en')
+  assert.equal(readLanguage({ getItem: () => 'kk' }), 'kk')
   assert.equal(readLanguage({ getItem: key => key === LANGUAGE_KEY ? 'en' : null }), 'en')
-  assert.equal(readLanguage({ getItem: () => 'invalid' }), 'kk')
-  assert.equal(readLanguage({ getItem: () => { throw new Error('denied') } }), 'kk')
+  assert.equal(readLanguage({ getItem: () => 'invalid' }), 'en')
+  assert.equal(readLanguage({ getItem: () => { throw new Error('denied') } }), 'en')
 })
 test('both languages, dynamic game messages and user text', () => {
   assert.equal(t('Су үзілісі', 'en'), 'Water break')
@@ -33,8 +35,8 @@ test('all nine Kazakh case studies retain translated content and screen evidence
   assert.match(projects.find(p=>p.slug==='bagyt').status, /сұрау жібермейді/)
 })
 test('language is preserved in internal links without dropping hashes or queries', () => {
-  assert.equal(localHref('/#work'), '/?lang=kk#work')
-  assert.equal(localHref('/work/focus10?ref=book'), '/work/focus10?ref=book&lang=kk')
+  assert.equal(localHref('/#work'), '/?lang=en#work')
+  assert.equal(localHref('/work/focus10?ref=book'), '/work/focus10?ref=book&lang=en')
 })
 test('English URL overrides stored Kazakh, including project modules', () => {
   const result = execFileSync(process.execPath, ['--input-type=module','-e', `

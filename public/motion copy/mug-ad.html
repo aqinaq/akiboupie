@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink Mug Ad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a dark review board — the 4:5 ad on the left, its motion breakdown on the right. */
+:root {
+  --board: #17171A;
+  --panel: #212126;
+  --line: #34343B;
+  --text: #EDEDF0;
+  --dim: #9A9AA5;
+  --taxi: #FFCC1D;
+  --ink: #141414;
+  --pink: #F0A6B6;
+  --red: #E4262E;
+  --slab: "Alfa Slab One", "Rockwell", "Courier New", serif;
+  --sans: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--board); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap {
+  max-width: 1100px; margin: 0 auto; padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 36px; align-items: start;
+}
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+:focus-visible { outline: 2px solid var(--taxi); outline-offset: 2px; }
+
+/* ---------- The ad (4:5, everything in container units) ---------- */
+.ad {
+  position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 10px;
+  background: var(--taxi); color: var(--ink); container-type: inline-size;
+}
+.eyebrow { position: absolute; left: 8%; top: 6%; font: 500 3cqw/1 var(--mono); letter-spacing: .12em; display: flex; gap: 2cqw; align-items: center; }
+.eyebrow b { background: var(--ink); color: var(--taxi); padding: .8cqw 1.6cqw; border-radius: 1cqw; font-weight: 500; }
+.headline { position: absolute; left: 8%; top: 11%; margin: 0; font-family: var(--slab); font-weight: 400; line-height: .95; letter-spacing: -.01em; }
+.headline .l1 { display: block; font-size: 9cqw; }
+.headline .l2 { display: flex; align-items: center; gap: 2.5cqw; font-size: 17cqw; }
+.slot { display: inline-block; width: 16cqw; height: 14cqw; }
+
+.skyline { position: absolute; left: 0; right: 0; bottom: 17%; width: 100%; height: auto; }
+.skyline rect, .skyline path { fill: var(--ink); opacity: .09; }
+
+.shadow { position: absolute; left: 41%; bottom: 16.2%; width: 36%; height: 3.6cqw; margin-left: -18%; translate: 0 50%; border-radius: 50%; background: var(--ink); opacity: .28; filter: blur(.9cqw); }
+.mug { position: absolute; left: 46%; bottom: calc(17% - 3.3cqw); width: 52%; aspect-ratio: 260 / 240; translate: -50% 0; }
+.mug > div, .mug-s { position: absolute; inset: 0; }
+.mug-s { transform-origin: 40% 93%; }
+.pour-in { transform-box: fill-box; transform-origin: center; }
+.mug svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Liquid heart, stream and drops: drawn every frame by drawLiquid() */
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.video .ad { border-radius: 0; }
+
+.sticker {
+  position: absolute; right: 6%; top: 46%; width: 21cqw; aspect-ratio: 1; border-radius: 50%;
+  background: var(--red); color: #fff; display: grid; place-content: center; text-align: center; rotate: -8deg;
+}
+.sticker b { font: 400 7cqw/1 var(--slab); }
+.sticker span { font: 500 2.4cqw/1.3 var(--mono); letter-spacing: .08em; }
+
+.band { position: absolute; left: 0; right: 0; bottom: 0; height: 17%; background: var(--ink); color: var(--taxi); display: flex; align-items: center; justify-content: space-between; gap: 3cqw; padding: 0 6%; }
+.band .name { font: 400 4.6cqw/1.05 var(--slab); }
+.band .spec { display: block; font: 400 2.5cqw/1.4 var(--mono); color: #CFCFCF; letter-spacing: .04em; margin-top: 1cqw; }
+.cta { flex: none; background: var(--pink); color: var(--ink); font: 600 3.4cqw/1 var(--sans); padding: 2.6cqw 4cqw; border-radius: 99px; }
+
+.guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.guides circle { fill: var(--ink); opacity: .55; }
+.guides text { fill: var(--ink); font: 500 11px var(--mono); }
+
+.caption { margin: 12px 2px 0; color: var(--dim); font-size: 13px; }
+
+/* ---------- Breakdown panel ---------- */
+.panel { display: grid; gap: 22px; min-width: 0; }
+.panel h1 { margin: 0; font: 400 34px/1.05 var(--slab); letter-spacing: -.01em; text-wrap: balance; }
+.panel h1 span { color: var(--pink); }
+.panel > p { margin: 0; color: var(--dim); max-width: 56ch; }
+.label { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+
+.player { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: 500 13px/1 var(--sans); color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 8px 13px; cursor: pointer; }
+button:hover { border-color: var(--dim); }
+button[aria-pressed="true"] { background: var(--taxi); color: var(--ink); border-color: var(--taxi); }
+.time { margin-left: auto; font: 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 26px; }
+.track input { position: absolute; inset: 0; width: 100%; margin: 0; accent-color: var(--taxi); cursor: ew-resize; }
+.zones { position: relative; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; }
+
+.beats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.beat {
+  display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 14px; align-items: baseline;
+  width: 100%; text-align: left; border-radius: 10px; padding: 12px 14px; font: inherit; line-height: 1.45;
+}
+.beat .t { font: 13px var(--mono); color: var(--dim); font-variant-numeric: tabular-nums; }
+.beat .p { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.beat .p::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--c); flex: none; }
+.beat .d { grid-column: 2; color: var(--dim); font-size: 14px; }
+.beat.now { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="ad" id="ad" aria-label="Animated ad: a red liquid heart pours into a pink I love NY mug, filling the cup.">
+      <div class="eyebrow"><b>NEW</b> PINK EDITION</div>
+      <h2 class="headline"><span class="l1">Every morning,</span><span class="l2"><span>I</span><span class="slot" id="slot"></span><span>NY.</span></span></h2>
+
+      <svg class="skyline" viewBox="0 0 400 90" aria-hidden="true">
+        <rect x="0" y="52" width="26" height="38"/><rect x="28" y="36" width="20" height="54"/><rect x="50" y="60" width="30" height="30"/>
+        <rect x="84" y="28" width="22" height="62"/><rect x="108" y="48" width="18" height="42"/>
+        <path d="M150 90V30h6V18h4V4h2v14h4v12h6v60z"/>
+        <rect x="186" y="56" width="28" height="34"/><rect x="226" y="40" width="20" height="50"/><rect x="250" y="58" width="34" height="32"/>
+        <rect x="290" y="22" width="24" height="68"/><rect x="318" y="46" width="22" height="44"/><rect x="344" y="34" width="18" height="56"/><rect x="366" y="60" width="34" height="30"/>
+      </svg>
+
+      <div class="shadow" id="shadow"></div>
+      <div class="mug" id="mug">
+        <div id="mugY"><div class="mug-s" id="mugS">
+          <svg viewBox="0 0 260 240" aria-hidden="true">
+            <defs>
+              <!-- Ceramic cylinder: dark edges, soft highlight left of centre, a little bounce light on the right -->
+              <linearGradient id="body" x1="20" x2="190" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#C77689"/><stop offset=".1" stop-color="#E9A5B5"/><stop offset=".3" stop-color="#F7C6D1"/>
+                <stop offset=".5" stop-color="#EFAFBE"/><stop offset=".8" stop-color="#D68A9E"/><stop offset=".94" stop-color="#B86A80"/><stop offset="1" stop-color="#C47C90"/>
+              </linearGradient>
+              <!-- Shading laid over the print so the letters wrap around the cylinder -->
+              <linearGradient id="wrapShade" x1="20" x2="190" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#5A1F31" stop-opacity=".28"/><stop offset=".16" stop-color="#5A1F31" stop-opacity="0"/>
+                <stop offset=".66" stop-color="#5A1F31" stop-opacity="0"/><stop offset="1" stop-color="#4A1526" stop-opacity=".4"/>
+              </linearGradient>
+              <linearGradient id="ao" x1="0" y1="150" x2="0" y2="224" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#5A1F31" stop-opacity="0"/><stop offset="1" stop-color="#5A1F31" stop-opacity=".28"/>
+              </linearGradient>
+              <linearGradient id="sheen" x1="44" x2="64" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#FFF4F6" stop-opacity="0"/><stop offset=".5" stop-color="#FFF4F6" stop-opacity=".38"/><stop offset="1" stop-color="#FFF4F6" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="sheenFade" x1="0" y1="40" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <mask id="sheenMask"><rect x="0" y="0" width="260" height="240" fill="url(#sheenFade)"/></mask>
+              <linearGradient id="cavity" x1="0" y1="21" x2="0" y2="43" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#8A3E54"/><stop offset=".6" stop-color="#A9586E"/><stop offset="1" stop-color="#7A3247"/>
+              </linearGradient>
+              <linearGradient id="lip" x1="20" x2="190" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#E7A3B3"/><stop offset=".3" stop-color="#FAD6DE"/><stop offset=".75" stop-color="#EDB1BF"/><stop offset="1" stop-color="#CF8598"/>
+              </linearGradient>
+              <linearGradient id="handleG" x1="186" x2="238" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#B9687E"/><stop offset=".45" stop-color="#E7A2B3"/><stop offset=".8" stop-color="#D08499"/><stop offset="1" stop-color="#A9586E"/>
+              </linearGradient>
+              <linearGradient id="inside" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#7E3D50"/><stop offset=".45" stop-color="#A45A6F"/><stop offset="1" stop-color="#C47A8E"/>
+              </linearGradient>
+              <clipPath id="bodyClip"><path d="M20 32V212A85 11 0 0 0 190 212V32Z"/></clipPath>
+              <clipPath id="rimClip"><ellipse cx="105" cy="32.5" rx="78.5" ry="10.2"/></clipPath>
+            </defs>
+
+            <!-- Handle: a ceramic tube, with shadows where it joins the body -->
+            <path d="M186 70c62 -8 64 120 0 112" fill="none" stroke="#9E4E64" stroke-width="25" stroke-linecap="round"/>
+            <path d="M186 70c62 -8 64 120 0 112" fill="none" stroke="url(#handleG)" stroke-width="20" stroke-linecap="round"/>
+            <path d="M200 78c38 2 40 92 0 96" fill="none" stroke="#F6C9D3" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+
+            <!-- Body -->
+            <path d="M20 32V212A85 11 0 0 0 190 212V32Z" fill="url(#body)"/>
+            <ellipse cx="189" cy="76" rx="4" ry="8" fill="#7A3247" opacity=".12"/>
+            <ellipse cx="189" cy="178" rx="4" ry="8" fill="#7A3247" opacity=".12"/>
+
+            <!-- Print -->
+            <text x="42" y="128" font-family="Alfa Slab One, Rockwell, serif" font-size="76" fill="#141414">I</text>
+            <g transform="translate(86 62) scale(3.6)">
+              <clipPath id="heartClip"><path d="M12 21s-7-4.4-9.5-9C.8 8.6 2.6 4 6.6 4c2.3 0 4 1.3 5.4 3.2C13.4 5.3 15.1 4 17.4 4c4 0 5.8 4.6 4.1 8-2.5 4.6-9.5 9-9.5 9z"/></clipPath>
+              <g clip-path="url(#heartClip)">
+                <rect x="0" y="0" width="24" height="24" fill="url(#inside)"/>
+                <path d="M1 7.5 Q12 10.5 23 7.5" fill="none" stroke="#7E3D50" stroke-width=".5" opacity=".6"/>
+                <g id="lvl"><g id="wave">
+                  <path fill="#E4262E" d="M-12 0q1.5 -.6 3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0V30H-12Z"/>
+                  <path fill="none" stroke="#FF7C82" stroke-width=".4" d="M-12 0q1.5 -.6 3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0t3 0"/>
+                </g></g>
+              </g>
+            </g>
+            <text x="34" y="206" font-family="Alfa Slab One, Rockwell, serif" font-size="80" fill="#141414">NY</text>
+            <text x="166" y="206" font-family="DM Mono, monospace" font-size="10" fill="#141414">TM</text>
+
+            <!-- Light over everything on the body: wrap shading, ambient occlusion at the base, a soft glaze sheen -->
+            <g clip-path="url(#bodyClip)">
+              <rect x="0" y="0" width="260" height="240" fill="url(#wrapShade)"/>
+              <rect x="0" y="0" width="260" height="240" fill="url(#ao)"/>
+              <rect x="40" y="36" width="28" height="180" fill="url(#sheen)" mask="url(#sheenMask)"/>
+            </g>
+            <path d="M20 212A85 11 0 0 0 190 212" fill="none" stroke="#9E4E64" stroke-width="1.5" opacity=".5"/>
+
+            <!-- Rim: lip thickness, inner wall in shadow, liquid inside -->
+            <ellipse cx="105" cy="32" rx="85" ry="13" fill="url(#lip)"/>
+            <ellipse cx="105" cy="32.5" rx="78.5" ry="10.2" fill="url(#cavity)"/>
+            <g clip-path="url(#rimClip)">
+              <ellipse id="liquid" class="pour-in" cx="105" cy="41" rx="72" ry="8.5" fill="#E4262E"/>
+              <ellipse id="ripple" class="pour-in" cx="105" cy="41" rx="34" ry="4" fill="none" stroke="#FF8A8F" stroke-width="2"/>
+              <path d="M26.5 32.5A78.5 10.2 0 0 0 183.5 32.5A78.5 6 0 0 1 26.5 32.5Z" fill="#5A1F31" opacity=".35"/>
+            </g>
+            <path d="M24 30A81 11 0 0 1 186 30" fill="none" stroke="#FFF1F4" stroke-width="1.4" opacity=".6"/>
+          </svg>
+        </div></div>
+      </div>
+
+      <div class="sticker" id="sticker"><b>$14</b><span>11 OZ<br>CERAMIC</span></div>
+
+      <svg class="fx" id="fx" aria-hidden="true">
+        <defs>
+          <filter id="goo" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur id="gooBlur" in="SourceGraphic" stdDeviation="4" result="b"/>
+            <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="g"/>
+            <feComposite in="SourceGraphic" in2="g" operator="atop"/>
+          </filter>
+          <clipPath id="hclip"><path id="hclipPath" d="M12 21s-7-4.4-9.5-9C.8 8.6 2.6 4 6.6 4c2.3 0 4 1.3 5.4 3.2C13.4 5.3 15.1 4 17.4 4c4 0 5.8 4.6 4.1 8-2.5 4.6-9.5 9-9.5 9z"/></clipPath>
+          <path id="heartGeo" d="M12 21s-7-4.4-9.5-9C.8 8.6 2.6 4 6.6 4c2.3 0 4 1.3 5.4 3.2C13.4 5.3 15.1 4 17.4 4c4 0 5.8 4.6 4.1 8-2.5 4.6-9.5 9-9.5 9z"/>
+        </defs>
+        <path id="hOutline" d="M12 21s-7-4.4-9.5-9C.8 8.6 2.6 4 6.6 4c2.3 0 4 1.3 5.4 3.2C13.4 5.3 15.1 4 17.4 4c4 0 5.8 4.6 4.1 8-2.5 4.6-9.5 9-9.5 9z" fill="none" stroke="none"/>
+        <g filter="url(#goo)" fill="#E4262E">
+          <path id="hLiquid" clip-path="url(#hclip)" d=""/>
+          <path id="stream" d=""/>
+          <g id="drops"></g>
+        </g>
+        <g clip-path="url(#hclip)"><path id="hShine" d="" fill="none" stroke="none"/></g>
+      </svg>
+
+      <div class="band">
+        <div><span class="name">The Pink I&nbsp;♥&nbsp;NY Mug</span><span class="spec">11 OZ · DISHWASHER SAFE</span></div>
+        <span class="cta">Shop now →</span>
+      </div>
+
+      <svg class="guides" id="guides" hidden aria-hidden="true"></svg>
+    </div>
+    <p class="caption">Concept ad made as a motion study for my portfolio. Not affiliated with the I ♥ NY trademark.</p>
+  </div>
+
+  <section class="panel">
+    <div>
+      <span class="label">Motion study · 5.6s loop · 4:5</span>
+      <h1>Mug ad: <span>anticipation, squash &amp; stretch, arcs</span></h1>
+    </div>
+    <p>A liquid heart crouches, tips over and pours into the mug in one curved stream. Through the glass heart you watch the cup fill up, and the mug does a happy hop. Click any beat below to jump straight to it.</p>
+
+    <div class="player">
+      <div class="ctrl">
+        <button id="play" type="button">Pause</button>
+        <button id="slow" type="button" aria-pressed="false">0.25× slow-mo</button>
+        <button id="guide" type="button" aria-pressed="false">Show pour path</button>
+        <span class="time" id="time">0.00s</span>
+      </div>
+      <div class="zones" id="zones" aria-hidden="true"></div>
+      <div class="track"><input id="scrub" type="range" min="0" max="5599" step="1" value="0" aria-label="Scrub the ad timeline"></div>
+    </div>
+
+    <ul class="beats" id="beats"></ul>
+  </section>
+</div>
+
+<script>
+const CYCLE = 5600;
+const EASE = {
+  inOut: [.65, 0, .35, 1], out: [.22, 1, .36, 1], in: [.64, 0, .78, 0],
+  outQuad: [.5, 1, .89, 1], inQuad: [.11, 0, .5, 0], back: [.34, 1.56, .64, 1], lin: [.25, .25, .75, .75],
+};
+const cb = a => `cubic-bezier(${a.join(', ')})`;
+const kf = frames => frames.map(({ t, easing, ...p }) => ({ ...p, offset: t / CYCLE, ...(easing ? { easing: cb(easing) } : {}) }));
+function bezier([x1, y1, x2, y2]) {
+  const bx = t => 3 * (1 - t) ** 2 * t * x1 + 3 * (1 - t) * t * t * x2 + t ** 3;
+  const by = t => 3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t * t * y2 + t ** 3;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; bx(t) < x ? lo = t : hi = t; } return by(t); };
+}
+const $ = id => document.getElementById(id);
+
+// Timing of the pour (ms)
+const TILT = 820;            // heart starts tipping toward the mug
+const POUR = 950, HEADT = 320; // liquid spills over the top lobe; the front of the stream reaches the cup HEADT later
+const TAIL = 1700, TAILT = 280; // the heart is empty; the end of the stream falls in
+const REFORM = 4700;
+const FIRST_LAND = POUR + HEADT, LAST_LAND = TAIL + TAILT;
+
+const COLORS = { anticipation: '#F0A6B6', squash: '#FFCC1D', arc: '#6FB7FF', overshoot: '#9BE08A', hold: '#8A8A95' };
+const BEATS = [
+  { from: 400, to: TILT, kind: 'anticipation', p: 'Anticipation', d: 'The liquid heart squashes down, stretches up and leans back a little before it tips toward the mug.' },
+  { from: TILT, to: 1300, kind: 'overshoot', p: 'Overshoot', d: 'The heart tips over, swings a few degrees too far and settles. The surface inside stays level and sloshes.' },
+  { from: POUR, to: FIRST_LAND, kind: 'arc', p: 'Arc', d: 'Liquid spills over the top lobe and falls into the cup on a curve. Its front speeds up like gravity (ease-in).' },
+  { from: POUR, to: LAST_LAND, kind: 'squash', p: 'Squash & stretch', d: 'The stream is thick where it leaves the heart and stretches thin as it falls. Bulges travel down it, and the level in the heart drops.' },
+  { from: FIRST_LAND, to: LAST_LAND + 100, kind: 'hold', p: 'Fill', d: 'Drops splash up where the stream hits, and through the glass heart on the mug you see the red level rise.' },
+  { from: 2050, to: 2300, kind: 'anticipation', p: 'Anticipation', d: 'The full mug crouches before its happy hop.' },
+  { from: 2300, to: 3050, kind: 'squash', p: 'Squash & stretch', d: 'Stretch on take-off, squash on landing. The liquid inside sloshes a moment later (follow-through).' },
+  { from: 2850, to: 3150, kind: 'overshoot', p: 'Overshoot', d: 'The price sticker reacts to the landing and swings past its angle.' },
+  { from: 3150, to: REFORM, kind: 'hold', p: 'Hold', d: 'A rest so people can read the ad.' },
+  { from: REFORM, to: CYCLE, kind: 'overshoot', p: 'Loop reset', d: 'The cup drains and the heart in the headline fills back up from the bottom, with a settling wave, so the loop has no jump.' },
+];
+
+let anims = [], paused = matchMedia('(prefers-reduced-motion: reduce)').matches, rate = 1, geo;
+
+function measure() {
+  const A = $('ad').getBoundingClientRect(), S = $('slot').getBoundingClientRect(), M = $('mug').getBoundingClientRect();
+  return {
+    A, sx: S.left + S.width / 2 - A.left, sy: S.top + S.height / 2 - A.top, K: S.width * 0.95 / 20,
+    mx: M.left + M.width * (105 / 260) - A.left, my: M.top + M.height * (40 / 240) - A.top,
+  };
+}
+
+function build(t0) {
+  anims.forEach(a => a.cancel());
+  anims = [];
+  geo = measure();
+  const { K } = geo;
+  const L = (el, frames) => anims.push(el.animate(kf(frames), { duration: CYCLE, iterations: Infinity }));
+
+  // Mug layers (first animation drives the clock)
+  L($('mugY'), [
+    { t: 0, transform: 'translateY(0%)' },
+    { t: 2300, transform: 'translateY(0%)', easing: EASE.outQuad },
+    { t: 2580, transform: 'translateY(-22%)', easing: EASE.inQuad },
+    { t: 2850, transform: 'translateY(0%)' },
+    { t: CYCLE, transform: 'translateY(0%)' },
+  ]);
+  L($('mugS'), [
+    { t: 0, transform: 'scale(1, 1) rotate(0deg)' },
+    { t: 1300, transform: 'scale(1, 1) rotate(0deg)', easing: EASE.out },
+    { t: Math.min(LAST_LAND, 2000), transform: "scale(1.04, .95) rotate(0deg)", easing: EASE.inOut },
+    { t: 2050, transform: 'scale(1.03, .96) rotate(0deg)', easing: EASE.inOut },
+    { t: 2300, transform: 'scale(1.12, .84) rotate(0deg)', easing: EASE.out },
+    { t: 2400, transform: 'scale(.92, 1.1) rotate(0deg)' },
+    { t: 2580, transform: 'scale(1, 1) rotate(-4deg)', easing: EASE.in },
+    { t: 2800, transform: 'scale(.95, 1.06) rotate(0deg)' },
+    { t: 2850, transform: 'scale(1.14, .85) rotate(0deg)', easing: EASE.out },
+    { t: 2980, transform: 'scale(.97, 1.04) rotate(0deg)', easing: EASE.inOut },
+    { t: 3150, transform: 'scale(1, 1) rotate(0deg)' },
+    { t: CYCLE, transform: 'scale(1, 1) rotate(0deg)' },
+  ]);
+  L($('shadow'), [
+    { t: 0, transform: 'scaleX(1)', opacity: .28 },
+    { t: 2050, transform: 'scaleX(1.04)', opacity: .3, easing: EASE.inOut },
+    { t: 2300, transform: 'scaleX(1.1)', opacity: .32, easing: EASE.outQuad },
+    { t: 2580, transform: 'scaleX(.62)', opacity: .14, easing: EASE.inQuad },
+    { t: 2850, transform: 'scaleX(1.12)', opacity: .32, easing: EASE.out },
+    { t: 3150, transform: 'scaleX(1)', opacity: .28 },
+    { t: CYCLE, transform: 'scaleX(1)', opacity: .28 },
+  ]);
+  // Liquid inside the cup: the surface grows while the dots land, sloshes, drains at the reset
+  L($('liquid'), [
+    { t: 0, transform: 'translateY(8px) scale(0, 0)' },
+    { t: FIRST_LAND - 40, transform: 'translateY(8px) scale(0, 0)', easing: EASE.out },
+    { t: FIRST_LAND + 80, transform: 'translateY(8px) scale(.35, .3)', easing: EASE.lin },
+    { t: LAST_LAND, transform: 'translateY(1px) scale(.95, .9)', easing: EASE.out },
+    { t: LAST_LAND + 140, transform: 'translateY(-1px) scale(1.02, 1.12)', easing: EASE.inOut },
+    { t: LAST_LAND + 300, transform: 'translateY(0px) scale(1, 1)' },
+    { t: 2300, transform: 'translateY(0px) scale(1, 1)', easing: EASE.inOut },
+    { t: 2580, transform: 'translateY(2px) scale(1, .8)', easing: EASE.inOut },
+    { t: 2900, transform: 'translateY(-2px) scale(1, 1.2)', easing: EASE.inOut },
+    { t: 3150, transform: 'translateY(0px) scale(1, 1)' },
+    { t: REFORM, transform: 'translateY(0px) scale(1, 1)', easing: EASE.in },
+    { t: REFORM + 450, transform: 'translateY(8px) scale(0, 0)' },
+    { t: CYCLE, transform: 'translateY(8px) scale(0, 0)' },
+  ]);
+  // Seen through the glass heart: the level rises with every dot, sloshes on the hop, drains at the reset.
+  // Units are the heart's 24-unit box: 24 = empty, 1.5 = full to the top (the cup itself stays two-thirds full).
+  L($('lvl'), [
+    { t: 0, transform: 'translateY(24px)' },
+    { t: FIRST_LAND, transform: 'translateY(24px)', easing: EASE.lin },
+    { t: LAST_LAND, transform: 'translateY(3px)', easing: EASE.out },
+    { t: LAST_LAND + 250, transform: 'translateY(1.5px)' },
+    { t: 2300, transform: 'translateY(1.5px)', easing: EASE.inOut },
+    { t: 2580, transform: 'translateY(3.4px)', easing: EASE.inOut },
+    { t: 2900, transform: 'translateY(.5px)', easing: EASE.inOut },
+    { t: 3150, transform: 'translateY(1.5px)' },
+    { t: REFORM, transform: 'translateY(1.5px)', easing: EASE.in },
+    { t: REFORM + 450, transform: 'translateY(24px)' },
+    { t: CYCLE, transform: 'translateY(24px)' },
+  ]);
+  L($('wave'), [
+    { t: 0, transform: 'translateX(0px)' },
+    { t: CYCLE, transform: 'translateX(-12px)' },
+  ]);
+  const mid = Math.round((FIRST_LAND + LAST_LAND) / 2);
+  L($('ripple'), [
+    { t: 0, transform: 'scale(.2)', opacity: 0 },
+    { t: FIRST_LAND + 60, transform: 'scale(.2)', opacity: 0 },
+    { t: FIRST_LAND + 80, transform: 'scale(.2)', opacity: 1, easing: EASE.out },
+    { t: mid, transform: 'scale(1.5)', opacity: 0 },
+    { t: mid + 20, transform: 'scale(.2)', opacity: 1, easing: EASE.out },
+    { t: LAST_LAND + 320, transform: 'scale(1.8)', opacity: 0 },
+    { t: CYCLE, transform: 'scale(1.8)', opacity: 0 },
+  ]);
+  L($('sticker'), [
+    { t: 0, transform: 'scale(1) rotate(0deg)' },
+    { t: 2850, transform: 'scale(1) rotate(0deg)', easing: EASE.out },
+    { t: 2950, transform: 'scale(1.14) rotate(10deg)', easing: EASE.back },
+    { t: 3250, transform: 'scale(1) rotate(0deg)' },
+    { t: CYCLE, transform: 'scale(1) rotate(0deg)' },
+  ]);
+
+  $("gooBlur").setAttribute("stdDeviation", (K * 0.55).toFixed(2));
+
+  anims.forEach(a => { a.currentTime = t0; a.playbackRate = rate; if (paused) a.pause(); });
+  drawLiquid(1400); drawGuides(); drawLiquid(t0);
+}
+
+// ---------- Liquid: computed from the clock on every frame, so scrubbing and the video render are exact ----------
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const E_ = Object.fromEntries(Object.entries(EASE).map(([k, v]) => [k, bezier(v)]));
+const seg = (t, a, b, e = E_.inOut) => e(clamp01((t - a) / (b - a)));
+const lerp = (a, b, u) => a + (b - a) * u;
+const geoPath = document.getElementById('heartGeo');
+const HEART_PTS = Array.from({ length: 72 }, (_, i) => geoPath.getPointAtLength(i * geoPath.getTotalLength() / 72));
+
+// Heart pose: rotation in degrees and squash, pivoting so the tip stays planted while it squashes.
+function pose(t) {
+  let rot = 0;
+  rot = lerp(rot, -8, seg(t, 600, TILT));
+  rot = lerp(rot, 72, seg(t, TILT, 1300, E_.back));
+  rot = lerp(rot, 0, seg(t, 1950, 2450));
+  let sxS = 1, syS = 1;
+  if (t < 1100) {
+    const a = seg(t, 400, 600), b = seg(t, 600, TILT, E_.out), c = seg(t, TILT, 1100);
+    sxS = lerp(lerp(lerp(1, 1.08, a), .96, b), 1, c);
+    syS = lerp(lerp(lerp(1, .9, a), 1.05, b), 1, c);
+  }
+  return { rot, sxS, syS };
+}
+function heartMatrix(t) {
+  const { sx, sy, K } = geo, { rot, sxS, syS } = pose(t);
+  const m = new DOMMatrix().translate(sx, sy + 8.5 * K * (1 - syS)).rotate(rot).scale(K * sxS, K * syS).translate(-12, -12.5);
+  return { m, str: `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})` };
+}
+// How empty the heart is: 0 = full, 1 = empty
+function emptiness(t) {
+  if (t < REFORM) return seg(t, POUR - 60, TAIL + 60, E_.lin);
+  return 1 - seg(t, REFORM, REFORM + 700, E_.out);
+}
+function slosh(t) {
+  const g = (c, w) => Math.exp(-(((t - c) / w) ** 2));
+  return 0.25 + 0.9 * g(1250, 380) + 0.5 * g(1650, 300) + (t > REFORM ? 0.9 * Math.exp(-(t - REFORM) / 450) : 0);
+}
+
+function drawLiquid(t) {
+  if (!geo) return;
+  const { K, mx, my } = geo;
+  const { m, str } = heartMatrix(t);
+  ['hclipPath', 'hOutline', 'heartGeo'].forEach(id => $(id).setAttribute('transform', str));
+  $('hShine').setAttribute('transform', str);
+
+  // World-space bounds of the heart right now
+  const P = HEART_PTS.map(p => m.transformPoint(p));
+  const minY = Math.min(...P.map(p => p.y)), maxY = Math.max(...P.map(p => p.y));
+  const minX = Math.min(...P.map(p => p.x)), maxX = Math.max(...P.map(p => p.x));
+  const e = emptiness(t);
+  const level = lerp(minY - 2.5 * K, maxY + 2 * K, e);
+
+  // Level surface with travelling waves (stays horizontal while the heart turns)
+  const amp = K * 0.55 * slosh(t), k = 2 * Math.PI / (7 * K), w = t / 1000 * 2 * Math.PI * 1.4;
+  let d = `M${minX - 20} ${maxY + 40}`;
+  for (let x = minX - 20; x <= maxX + 20; x += 3) {
+    const y = level + amp * Math.sin(x * k - w) + amp * 0.4 * Math.sin(x * k * 2.3 + w * 1.7);
+    d += `L${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  $('hLiquid').setAttribute('d', d + `L${maxX + 20} ${maxY + 40}Z`);
+  $('hShine').style.opacity = (1 - seg(e, 0, 0.18, E_.lin)).toFixed(3);
+
+  // Stream: leaves the right-most point of the tilted heart (its top lobe), curves into the cup
+  const lip = P.reduce((a, b) => (b.x > a.x ? b : a));
+  const S = { x: lip.x - 0.4 * K, y: Math.min(Math.max(lip.y, level), lip.y + 2.5 * K) };
+  const Ept = { x: mx, y: my };
+  const C1 = { x: lerp(S.x, Ept.x, 0.75), y: S.y - 1.5 * K }, C2 = { x: Ept.x, y: lerp(S.y, Ept.y, 0.45) };
+  const bz = u => {
+    const v = 1 - u;
+    return { x: v * v * v * S.x + 3 * v * v * u * C1.x + 3 * v * u * u * C2.x + u * u * u * Ept.x,
+             y: v * v * v * S.y + 3 * v * v * u * C1.y + 3 * v * u * u * C2.y + u * u * u * Ept.y };
+  };
+  geo.bz = bz;
+  const head = E_.inQuad(clamp01((t - POUR) / HEADT)), tail = E_.inQuad(clamp01((t - TAIL) / TAILT));
+  const flow = seg(t, POUR, POUR + 180, E_.out) * (1 - 0.65 * seg(t, 1300, TAIL + 60, E_.inOut));
+  let sd = '', drops = '';
+  if (head > tail + 0.002 && t < REFORM) {
+    const N = 40, L = [], R = [];
+    for (let i = 0; i <= N; i++) {
+      const u = lerp(tail, head, i / N), p = bz(u), q = bz(Math.min(1, u + 0.01)), r = bz(Math.max(0, u - 0.01));
+      let nx = -(q.y - r.y), ny = q.x - r.x; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+      const wob = Math.sin(u * 14 - t / 60) * K * 0.12 * flow;
+      const half = K * 1.45 * flow * (1 - 0.5 * u) + K * 0.2;
+      L.push([p.x + nx * (half + wob), p.y + ny * (half + wob)]);
+      R.push([p.x - nx * (half - wob), p.y - ny * (half - wob)]);
+    }
+    sd = 'M' + L.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'L' + R.reverse().map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z';
+    // Bulges flowing down the stream
+    for (let i = 0; i < 6; i++) {
+      const u = lerp(tail, head, (i / 6 + t / 520) % 1), p = bz(u);
+      drops += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(K * (0.9 * flow * (1 - 0.5 * u) + 0.25)).toFixed(2)}"/>`;
+    }
+    // Round ends
+    const a = bz(tail), b = bz(head);
+    drops += `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${(K * 0.55).toFixed(2)}"/><circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(K * 0.7).toFixed(2)}"/>`;
+  }
+  // Splash drops where the stream hits the cup
+  if (t > FIRST_LAND && t < LAST_LAND + 500) {
+    for (let i = 0; i < 5; i++) {
+      const period = 420, born = FIRST_LAND + i * 90 + Math.floor((t - FIRST_LAND - i * 90) / period) * period;
+      const tau = (t - born) / 1000;
+      if (tau < 0 || born > LAST_LAND) continue;
+      const vx = (i % 2 ? 1 : -1) * (40 + i * 18) * K / 10, vy = (120 + (i * 37) % 60) * K / 10, g = 900 * K / 10;
+      const x = mx + vx * tau, y = my - vy * tau + 0.5 * g * tau * tau;
+      if (y < my) drops += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(K * 0.45).toFixed(2)}"/>`;
+    }
+  }
+  $('stream').setAttribute('d', sd);
+  $('drops').innerHTML = drops;
+}
+
+// Pour path guide: the stream's centre line, plus where its front is on every frame (24 fps)
+function drawGuides() {
+  if (!geo.bz) return;
+  let out = '<path d="M' + Array.from({ length: 41 }, (_, i) => { const p = geo.bz(i / 40); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join('L') + '" fill="none" stroke="#141414" stroke-width="1.5" stroke-dasharray="4 5" opacity=".5"/>';
+  for (let t = 0; t <= HEADT; t += 1000 / 24) { const p = geo.bz(E_.inQuad(t / HEADT)); out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6"/>`; }
+  $('guides').innerHTML = out + `<text x="${geo.mx + 16}" y="${geo.my - 40}">1 dot = 1 frame</text>`;
+}
+
+const time = () => { const c = anims[0]?.currentTime ?? 0; return ((c % CYCLE) + CYCLE) % CYCLE; };
+function seek(t) { setPaused(true); anims.forEach(a => { a.currentTime = t; }); }
+function setPaused(p) { paused = p; anims.forEach(a => p ? a.pause() : a.play()); $('play').textContent = p ? 'Play' : 'Pause'; }
+
+$('play').addEventListener('click', () => setPaused(!paused));
+$('slow').addEventListener('click', e => { rate = rate === 1 ? .25 : 1; e.currentTarget.setAttribute('aria-pressed', rate !== 1); anims.forEach(a => { a.playbackRate = rate; }); });
+$('guide').addEventListener('click', e => { const on = $('guides').hidden; $('guides').hidden = !on; e.currentTarget.setAttribute('aria-pressed', on); });
+$('scrub').addEventListener('input', e => seek(+e.target.value));
+
+$('zones').innerHTML = BEATS.filter(b => b.kind !== 'hold').map(b => `<span class="zone" style="left:${b.from / CYCLE * 100}%;width:${(b.to - b.from) / CYCLE * 100}%;background:${COLORS[b.kind]}"></span>`).join('');
+$('beats').innerHTML = BEATS.map((b, i) => `<li><button class="beat" type="button" data-i="${i}" style="--c:${COLORS[b.kind]}">
+  <span class="t">${(b.from / 1000).toFixed(2)}s</span><span class="p">${b.p}</span><span class="d">${b.d}</span></button></li>`).join('');
+const beatEls = [...document.querySelectorAll('.beat')];
+beatEls.forEach(el => el.addEventListener('click', () => seek(BEATS[+el.dataset.i].from + 120)));
+
+(function tick() {
+  const t = time();
+  drawLiquid(t);
+  $('time').textContent = `${(t / 1000).toFixed(2)}s · f${String(Math.floor(t / 1000 * 24) + 1).padStart(3, '0')}`;
+  if (document.activeElement !== $('scrub')) $('scrub').value = Math.round(t);
+  beatEls.forEach((el, i) => el.classList.toggle('now', t >= BEATS[i].from && t < BEATS[i].to));
+  requestAnimationFrame(tick);
+})();
+
+// For the video render: show exactly frame t
+window.renderAt = t => { seek(t); drawLiquid(t); };
+if (new URLSearchParams(location.search).has('video')) document.body.classList.add('video');
+
+document.fonts.ready.then(() => {
+  build(paused ? 3500 : 0);
+  let w = 0;
+  new ResizeObserver(([e]) => { if (Math.abs(e.contentRect.width - w) > 1) { w = e.contentRect.width; build(time()); } }).observe($('ad'));
+});
+</script>
+</body>
+</html>

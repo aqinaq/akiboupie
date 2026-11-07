@@ -1,5 +1,8 @@
 import * as THREE from 'three'
-import { graphicWorks } from './collections.js'
+import { buildMysteryShack } from './mysteryShack.js'
+import { createCakeEating } from './cakeEating.js'
+import { buildGalleryMuseum } from './galleryMuseum.js'
+import { constrainGalleryMove } from './galleryLayout.js'
 import { buildDoors } from './doorModels.js'
 import { createReturnPortal } from './returnPortal.js'
 import { buildLobbyDecor } from './lobbyDecor.js'
@@ -10,14 +13,15 @@ import { addDoorPoster } from './doorPoster.js'
 import { createDecorEditor } from './decorEditor.js'
 import { createPortalAura } from './portalAura.js'
 
-export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, onError, onExit }) {
+export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, onError, onExit, onGalleryRoom, onMotionOpen, onMotionProject, onMotionAdd }) {
   let renderer
   try { renderer = new THREE.WebGLRenderer({ antialias: true }) } catch { onError(); return { dispose() {}, openDoor() {}, enter() {}, view() {} } }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = room === 'motion' ? .78 : 1
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
   host.appendChild(renderer.domElement)
   const canvas = renderer.domElement
   canvas.tabIndex = 0; canvas.setAttribute('aria-label', '3D кеңістік. Есікті таңдаңыз. Бөлмеде сүйреп айналаға қараңыз.'); canvas.setAttribute('role', 'img')
@@ -26,8 +30,10 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
   const camera = new THREE.PerspectiveCamera(48, 1, .1, 100)
   const textures = [], targets = [], doors = [], animations = []
   let disposed = false, frame, travel = null, drag = null, yaw = 0, pitch = 0, previous = 0, elapsed = 0
-  let dirty = true, decorEditor = null
+  let dirty = true, decorEditor = null, activeGalleryRoom = -1, museum = null, shack = null, sized = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const eating = room === 'gallery' ? createCakeEating(camera, { reduced }) : null
+  if (eating) scene.add(camera)
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .65, ...extra })
   const stone = material('#d8cdb7'), ivory = material('#efe5d1'), gold = material('#b18b46', { metalness: .72, roughness: .3 }), dark = material('#352e28')
   const mesh = (geometry, mat, x, y, z, parent = scene) => { const o = new THREE.Mesh(geometry, mat); o.position.set(x,y,z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o }
@@ -39,21 +45,10 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
     const map = new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace; textures.push(map)
     return mesh(new THREE.PlaneGeometry(w,w/6.4),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:THREE.DoubleSide}),x,y,z,parent)
   }
-  const trim = (x,y,z,w,h,mat=gold,parent=scene) => { box(w,.055,.07,x,y+h/2,z,mat,parent); box(w,.055,.07,x,y-h/2,z,mat,parent); box(.055,h,.07,x-w/2,y,z,mat,parent); box(.055,h,.07,x+w/2,y,z,mat,parent) }
-  const column = (x,z) => {
-    mesh(new THREE.CylinderGeometry(.22,.29,5.3,20),ivory,x,2.8,z)
-    for (const y of [.12,.3,5.42,5.62]) box(.8,.16,.8,x,y,z,ivory)
-    for(let i=0;i<12;i++){const a=i*Math.PI/6; mesh(new THREE.CylinderGeometry(.025,.025,4.8,6),stone,x+Math.cos(a)*.245,2.8,z+Math.sin(a)*.245)}
-  }
-  scene.add(new THREE.HemisphereLight(room === 'lobby' ? '#c7ced5' : '#fff6e2',room === 'lobby' ? '#292521' : '#706656',room === 'lobby' ? 1.2 : 2.3))
-  const sun = new THREE.DirectionalLight(room === 'lobby' ? '#d9d4cc' : '#ffe2ae',room === 'lobby' ? 1.05 : 3); sun.position.set(-6,12,10); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,far:50}); sun.shadow.normalBias=.03; scene.add(sun)
+  scene.add(new THREE.HemisphereLight(room === 'lobby' ? '#c7ced5' : '#fff6e2',room === 'lobby' ? '#292521' : '#706656',room === 'lobby' ? 1.2 : room === 'gallery' ? .85 : .65))
+  const sun = new THREE.DirectionalLight(room === 'lobby' ? '#d9d4cc' : '#ffe2ae',room === 'lobby' ? 1.05 : room === 'gallery' ? .65 : .22); sun.position.set(-6,12,10); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,far:50}); sun.shadow.normalBias=.03; scene.add(sun)
   const floorMat = material(room === 'lobby' ? '#292b2b' : '#d3c8b4',{roughness:room === 'lobby' ? .93 : .3,metalness:0})
-  box(42,.2,45,0,-.14,0,floorMat)
-  // Inlaid marble tiles give the room a real scale and a clear ground plane.
-  if(room !== 'lobby') for(let x=-10;x<=10;x++) for(let z=-10;z<=10;z++) {
-    const tile = box(1.96,.015,1.96,x*2,-.025,z*2,(x+z)%2===0?ivory:stone)
-    tile.receiveShadow=true
-  }
+  if(room==='lobby')box(42,.2,45,0,-.14,0,floorMat)
   const roomWidth = room === 'lobby' ? 24 : 15
   if(room === 'lobby') {
     const wall = material('#303334', { roughness: 1 })
@@ -111,55 +106,33 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
     }
 
   } else if(room === 'gallery') {
-    box(15,7,.4,0,3.5,-10); box(.4,7,24,-7.5,3.5,1); box(.4,7,24,7.5,3.5,1)
-    box(15,.25,24,0,7,1,ivory)
-    for(const z of [-8,-2,4,10]){column(-6.8,z);column(6.8,z);box(15,.18,.5,0,5.6,z,ivory)}
-    for(const y of [.25,1,5.6,6.5]){box(15,.09,.2,0,y,-9.7,gold);box(.12,.09,24,-7.22,y,1,gold);box(.12,.09,24,7.22,y,1,gold)}
-    // Coffered ceiling and chandelier.
-    for(let z=-8;z<12;z+=4)for(let x=-5;x<7;x+=3) {box(2.6,.08,3.5,x,6.8,z,stone)}
-    for(const z of [-5,4]) {
-      mesh(new THREE.CylinderGeometry(.025,.025,2,8),gold,0,6,z)
-      const ring=mesh(new THREE.TorusGeometry(1.15,.055,8,48),gold,0,5,z);ring.rotation.x=Math.PI/2
-      for(let j=0;j<8;j++){const a=j*Math.PI/4; sphere(.1,Math.cos(a)*1.15,5.15,z+Math.sin(a)*1.15,material('#fff4ce',{emissive:'#ffd899',emissiveIntensity:2}))}
-      const light=new THREE.PointLight('#ffe4b7',30,14);light.position.set(0,5,z);scene.add(light)
-    }
-    graphicWorks.forEach((work,i)=>{
-      const g=new THREE.Group();g.position.set(i===3?-7.15:[-4.5,0,4.5][i],3,i===3?1:-9.4); if(i===3)g.rotation.y=Math.PI/2;scene.add(g)
-      box(3.35,3.65,.2,0,0,0,dark,g);trim(0,0,.15,3.4,3.7,gold,g);trim(0,0,.19,3.15,3.45,gold,g)
-      const art=box(2.85,3.15,.035,0,0,.17,material('#e8dfcc'),g); art.userData.work=i;targets.push(art)
-      if(work.src){new THREE.TextureLoader().load(work.src,map=>{if(disposed){map.dispose();return}map.colorSpace=THREE.SRGBColorSpace;textures.push(map);const aspect=map.image.width/map.image.height; const w=Math.min(2.85,3.15*aspect),h=w/aspect;mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),0,0,.2,g)},undefined,()=>{})}
-      else {label(work.id,0,.3,.21,1.4,'#ac9471',g);label('ЖҰМЫС ЖАҚЫНДА ҚОСЫЛАДЫ',0,-.4,.21,2.5,'#8d7e67',g)}
-      box(2.7,.55,.06,0,-2.25,.08,ivory,g);label(work.title,0,-2.2,.13,2.5,'#4d4233',g)
-    })
-    // Museum seating, with clearance for walking.
-    box(3,.2,1.1,0,.65,-2,dark);for(const x of [-1.2,1.2])box(.12,.65,.8,x,.3,-2,gold)
+    scene.background=new THREE.Color('#ded9cf');scene.fog=new THREE.Fog('#ded9cf',35,110)
+    camera.far=140;camera.updateProjectionMatrix()
+    museum=buildGalleryMuseum(scene,{textures,targets,eating,isDisposed:()=>disposed,invalidate:()=>{dirty=true}});museum.setRoom(0)
   } else {
-    scene.background=new THREE.Color('#171821');scene.fog=new THREE.Fog('#171821',15,40)
-    const lab=material('#242530');box(18,7,.3,0,3.5,-8,lab);box(.3,7,22,-9,3.5,2,lab);box(.3,7,22,9,3.5,2,lab)
-    const neon=material('#b8a5ff',{emissive:'#8b71ef',emissiveIntensity:2})
-    for(const x of [-7,0,7]){box(.035,6,.04,x,3,-7.8,neon);box(3.5,2.2,.2,x,3,-7.6,dark);label('EXPERIMENT / 0'+(x===-7?1:x===0?2:3),x,3,-7.45,3,'#bdb1e3')}
-    const sculpture=mesh(new THREE.TorusKnotGeometry(1,.22,96,12),material('#c9b8ee',{metalness:.7,roughness:.2}),0,2.2,-2);animations.push(sculpture);box(2,.7,2,0,.35,-2,lab)
-    const fill=new THREE.PointLight('#a88cff',60,20);fill.position.set(0,4,0);scene.add(fill)
+    scene.background=new THREE.Color('#655f49');scene.fog=new THREE.Fog('#655f49',22,48)
+    shack=buildMysteryShack(scene,{textures,targets,onOpen:onMotionOpen,onProject:onMotionProject,onAdd:onMotionAdd})
+
   }
   if(room!=='lobby') {
     const portal=createReturnPortal({variant:room==='gallery'?0:2,textures,color:room==='gallery'?'#e1d5ff':'#fff0bf',onExit})
-    portal.position.set(0,0,room==='gallery'?8:13)
+    portal.position.set(0,0,room==='gallery'?10.5:13)
     scene.add(portal);targets.push(portal)
   }
   function resetCamera() {
     if(room==='lobby'){const distance=Math.max(14,20/(2*Math.tan(THREE.MathUtils.degToRad(24))*camera.aspect));camera.position.set(0,3.6,distance);camera.lookAt(0,3.15,0)}
-    else {camera.position.set(0,3.6,room==='gallery'?5:10);camera.lookAt(0,3.6,-8)}
+    else {camera.position.set(0,room==='gallery'?2.65:2.8,room==='gallery'?8:8);yaw=0;pitch=0;camera.lookAt(0,camera.position.y,-8)}
   }
-  function resize(){dirty=true;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!travel)resetCamera()}
+  function resize(){dirty=true;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!travel&&(room!=='gallery'||!sized))resetCamera();sized=true}
   const observer=new window.ResizeObserver(resize);observer.observe(host);resize()
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),keys=new Set()
-  const hit = e => {const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);let object=ray.intersectObjects(targets.filter(target=>target.visible),true)[0]?.object;while(object && object.userData.door === undefined && object.userData.work === undefined && !object.userData.action)object=object.parent;return object}
+  const hit = e => {const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);let object=ray.intersectObjects((room==='gallery'||room==='motion')?scene.children:targets.filter(target=>target.visible),true)[0]?.object;while(object && object.userData.door === undefined && object.userData.work === undefined && !object.userData.action)object=object.parent;return object}
   const down=e=>{canvas.focus();drag={x:e.clientX,y:e.clientY,yaw,pitch,moved:false};canvas.setPointerCapture(e.pointerId)}
   const move=e=>{if(!drag){canvas.style.cursor=hit(e)?'pointer':room==='lobby'?'default':'grab';return}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(room!=='lobby'){yaw=drag.yaw-dx*.004;pitch=THREE.MathUtils.clamp(drag.pitch-dy*.003,-.6,.6)}}
-  const up=e=>{if(drag&&!drag.moved&&!travel){const obj=hit(e);if(obj?.userData.action==='return-portal')obj.userData.activate();else if(obj)onSelect(room==='lobby'?obj.userData.door:obj.userData.work)}drag=null}
-  const keydown=e=>{if(e.target!==canvas)return;if(e.key==='Enter'&&!e.repeat){ray.setFromCamera(new THREE.Vector2(0,0),camera);let target=ray.intersectObjects(targets.filter(target=>target.visible),true)[0]?.object;while(target&&!target.userData.action)target=target.parent;if(target?.userData.action==='return-portal'){e.preventDefault();target.userData.activate();return}}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(e.key)){e.preventDefault();keys.add(e.key)}}
+  const up=e=>{if(drag&&!drag.moved&&!travel){const obj=hit(e);if(obj?.userData.activate)obj.userData.activate();else if(obj)onSelect(room==='lobby'?obj.userData.door:obj.userData.work)}drag=null}
+  const keydown=e=>{if(e.target!==canvas)return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(e.key==='Enter'&&!e.repeat){ray.setFromCamera(new THREE.Vector2(0,0),camera);let target=ray.intersectObjects((room==='gallery'||room==='motion')?scene.children:targets.filter(target=>target.visible),true)[0]?.object;while(target&&!target.userData.action&&target.userData.work===undefined)target=target.parent;if(target?.userData.work!==undefined){e.preventDefault();onSelect(target.userData.work);return}if(target?.userData.activate){e.preventDefault();target.userData.activate();return}}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','Shift'].includes(key)){e.preventDefault();keys.add(key)}}
   const clear=()=>{keys.clear();drag=null}
-  const keyup=e=>keys.delete(e.key)
+  const keyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
   canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',clear)
   window.addEventListener('keydown',keydown);window.addEventListener('keyup',keyup);window.addEventListener('blur',clear)
   function openDoor(i){
@@ -185,6 +158,7 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
       door.aura.userData.setStrength(door.openAmount)
       door.glow.visible=door.openAmount>0 || door.targetOpen===1
     })
+    if(!reduced)shack?.update(elapsed)
     if(!reduced)animations.forEach((o)=>{o.rotation.y=elapsed*.3})
     if(travel){
       const t=travel; t.time+=dt
@@ -201,13 +175,17 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
     }
     else if(room!=='lobby'){
       const forward=Number(keys.has('w')||keys.has('ArrowUp'))-Number(keys.has('s')||keys.has('ArrowDown'));const side=Number(keys.has('d')||keys.has('ArrowRight'))-Number(keys.has('a')||keys.has('ArrowLeft'))
-      camera.position.x=THREE.MathUtils.clamp(camera.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*dt*3,-roomWidth/2+1,roomWidth/2-1)
-      camera.position.z=THREE.MathUtils.clamp(camera.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*dt*3,-6.5,11)
+      const speed=(room==='gallery'?(keys.has('Shift')?13:8):4.5)/Math.max(1,Math.hypot(forward,side))
+      const nx=camera.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*dt*speed
+      const nz=camera.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*dt*speed
+      if(room==='gallery'){const next=constrainGalleryMove(camera.position,nx,nz);camera.position.x=next.x;camera.position.z=next.z;const current=Math.max(0,Math.min(3,Math.floor((12-camera.position.z)/24)));if(current!==activeGalleryRoom){activeGalleryRoom=current;museum?.setRoom(current);onGalleryRoom?.(current)}}
+      else {const next=shack?.constrain(nx,nz);camera.position.x=next?.x??THREE.MathUtils.clamp(nx,-roomWidth/2+1,roomWidth/2-1);camera.position.z=next?.z??THREE.MathUtils.clamp(nz,-6.5,11)}
       camera.lookAt(camera.position.x-Math.sin(yaw)*10,camera.position.y+Math.tan(pitch)*10,camera.position.z-Math.cos(yaw)*10)
     }
+    eating?.update(dt)
     renderer.render(scene,camera);dirty=false
   }
   renderer.render(scene,camera);frame=requestAnimationFrame(tick);onReady()
   function disposeScene(s){const geometries=new Set(),materials=new Set();s.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())}
-  return { setDecorEditing(value){decorEditor?.setEnabled(value)}, resetDecor(){decorEditor?.reset()}, moveDecorDepth(amount){decorEditor?.nudgeDepth(amount)}, openDoor, enter, view(index){yaw=index===3?Math.PI/2:0;pitch=0;camera.position.set(index===3?-3:[-4.5,0,4.5][index],3.6,index===3?1:-3);canvas.focus()}, dispose(){decorEditor?.dispose();disposed=true;window.cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',clear);scene.traverse(o=>{if(o.isLight&&o.shadow)o.shadow.dispose()});disposeScene(scene);textures.forEach(t=>t.dispose());renderer.dispose();canvas.remove()} }
+  return { motionView(view){if(room!=='motion')return;const poses={counter:[1,2.8,3,.2],gifts:[-3.7,2.3,5.5,Math.PI/2],reverse:[0,2.8,6,Math.PI]};const pose=poses[view]||poses.counter;camera.position.set(...pose.slice(0,3));yaw=pose[3];pitch=0;canvas.focus()}, setMotionWorks(works){shack?.setWorks(works)}, galleryRoom(index){if(room!=='gallery')return;camera.position.set(0,2.65,8-index*24);yaw=0;pitch=0;canvas.focus()}, galleryStep(direction){yaw+=direction==='left'?.45:direction==='right'?-.45:0;if(direction==='forward'||direction==='back'){const d=direction==='forward'?1:-1;for(let step=0;step<6;step++){const next=constrainGalleryMove(camera.position,camera.position.x-Math.sin(yaw)*d*.5,camera.position.z-Math.cos(yaw)*d*.5);camera.position.x=next.x;camera.position.z=next.z}}}, setDecorEditing(value){decorEditor?.setEnabled(value)}, resetDecor(){decorEditor?.reset()}, moveDecorDepth(amount){decorEditor?.nudgeDepth(amount)}, openDoor, enter, view(index){yaw=index===3?Math.PI/2:0;pitch=0;camera.position.set(index===3?-3:[-4.5,0,4.5][index],3.6,index===3?1:-3);canvas.focus()}, dispose(){eating?.dispose();decorEditor?.dispose();disposed=true;window.cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',clear);scene.traverse(o=>{if(o.isLight&&o.shadow)o.shadow.dispose()});disposeScene(scene);textures.forEach(t=>t.dispose());renderer.dispose();canvas.remove()} }
 }
