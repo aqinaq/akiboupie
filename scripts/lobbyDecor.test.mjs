@@ -14,7 +14,7 @@ test('decor uses original prints and physical props clear of the three doorways'
     const root=buildLobbyDecor(scene,{textures})
     for(const [key,file] of Object.entries({igor:'igor.png',blond:'blond.png',lana:'lana.png',band:'91.png'})) {
       assert.equal(decorAssets[key],`/decor/${file}`)
-      assert.ok(fs.readFileSync(`public/decor/${file}`).equals(fs.readFileSync(file)),`${file} retains the owner's original image`)
+      assert.ok(fs.readFileSync(`public/decor/${file}`).equals(fs.readFileSync(`archive/loose-assets/root/${file}`)),`${file} retains the owner's original image`)
     }
     const board=root.getObjectByName('wall-skateboard')
     assert.deepEqual(board.rotation.toArray().slice(0,3),[0,0,0],'board hangs straight')

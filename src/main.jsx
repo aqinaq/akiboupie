@@ -8,9 +8,11 @@ import './treasures.css'
 import './meadow.css'
 import './caseStudy.css'
 import './typography.css'
+import './fonts.css'
 import { projects } from './projects.js'
 
 const Portfolio = lazy(() => import('./Portfolio.jsx'))
+const WorkIndex = lazy(() => import('./WorkIndex.jsx'))
 
 const Arrow = ({ diagonal = false }) => <span aria-hidden="true">{diagonal ? '↗' : '→'}</span>
 
@@ -38,7 +40,7 @@ function Header({ theme, toggleTheme }) {
     <div className="header-note"><span>{t("Independent by nature")}</span></div>
     <button className="menu-button" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? t("Close") : t("Menu")}</button>
     <nav id="navigation" className={open ? 'nav-open' : ''} aria-label={t("Main navigation")}>
-      <Link href="/?room=world#work" onClick={() => setOpen(false)}>{t("Work")}</Link>
+      <Link href="/work" onClick={() => setOpen(false)}>{t("Work")}</Link>
       <Link href="/?room=world#about" onClick={() => setOpen(false)}>{t("About")}</Link>
       <Link href="/?room=world#contact" onClick={() => setOpen(false)}>{t("Contact")}</Link>
       <button className="theme-button" onClick={toggleTheme} aria-label={format("Use {0} theme", [theme === 'light' ? t('dark') : t('light')])}><i /> {theme === 'light' ? t("Night") : t("Day")}</button>
@@ -55,7 +57,7 @@ function ProjectVisual({ project, compact = false }) {
 }
 
 function StoryHeader() {
-  return <header className="story-header"><Link href="/" className="story-signature">Akbope</Link><span>{t("Collected works")}</span><Link href="/?room=world#work">{t("← Return to the meadow")}</Link></header>
+  return <header className="story-header"><Link href="/" className="story-signature">Akbope</Link><span>{t("Collected works")}</span><Link href="/work">{t("All work")}</Link><Link href="/?room=world#work">{t("← Return to the meadow")}</Link></header>
 }
 
 
@@ -107,6 +109,7 @@ function App() {
   useEffect(() => { if (path === '/') document.title = "Akbope — Three creative worlds"; if (location.hash && path === '/') requestAnimationFrame(() => document.querySelector(location.hash)?.scrollIntoView()) }, [path])
   const slug = path.startsWith('/work/') ? path.split('/')[2] : null
   const project = projects.find(item => item.slug === slug)
+  if (path === '/work' || path === '/work/') return <div className="case-world"><a className="skip-link" href="#main-content">{t("Skip to content")}</a><StoryHeader /><div id="main-content"><Suspense fallback={<main className="work-index" role="status">{t("Loading…")}</main>}><WorkIndex /></Suspense></div><footer className="story-footer"><span>{t("Akbope · Astana ·")} {new Date().getFullYear()}</span><a href="#main-content">{t("Back to the beginning ↑")}</a></footer></div>
   if (project) return <div className="case-world"><a className="skip-link" href="#main-content">{t("Skip to content")}</a><StoryHeader /><div id="main-content"><CaseStudy key={project.slug} project={project} /></div><footer className="story-footer"><span>{t("Akbope · Astana ·")} {new Date().getFullYear()}</span><a href="#main-content">{t("Back to the beginning ↑")}</a></footer></div>
   return <><a className="skip-link" href="#main-content">{t("Skip to content")}</a>{path !== '/' && <Header theme={theme} toggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')} />}<div id="main-content">{path === '/' ? <Home theme={theme} toggleTheme={() => setTheme(theme === 'light' ? 'dark' : 'light')} /> : project ? <CaseStudy project={project} /> : <NotFound />}</div>{path !== '/' && <Footer />}</>
 }

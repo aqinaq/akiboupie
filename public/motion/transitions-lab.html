@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transitions lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{--bg:#F7F3EC;--card:#FFFDF9;--ink:#191817;--muted:#6D675E;--faint:#9A948A;--line:rgba(25,24,23,.12);--line-strong:rgba(25,24,23,.28);--off:#C2401C;
+  --serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141312;--card:#1D1C1A;--ink:#F3EEE6;--muted:#A39D93;--faint:#7A756D;--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.26);--off:#F0997B}}
+:root[data-theme="dark"]{--bg:#141312;--card:#1D1C1A;--ink:#F3EEE6;--muted:#A39D93;--faint:#7A756D;--line:rgba(255,255,255,.1);--line-strong:rgba(255,255,255,.26);--off:#F0997B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:900px;margin:0 auto;padding:44px 16px 64px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:-.01em;margin:0 0 12px}
+h1 em{color:var(--off)}
+.sub{color:var(--muted);margin:0 0 32px;max-width:560px}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:7px 16px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.picker button span{font-family:var(--mono);font-size:11px;opacity:.55;margin-right:6px}
+.stage{position:relative;border-radius:4px;overflow:hidden;background:#EFE9DF}
+.stage svg{display:block;width:100%;height:auto}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 28px}
+.seg{display:inline-flex;gap:4px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--off)}
+.time{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:56px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:26px 28px}
+.card h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;margin:0 0 6px}
+.card .what{color:var(--muted);margin:0 0 22px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.grid p{margin:0}
+.prompt{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.35}
+.prompt .label{font-style:normal;margin-bottom:6px}
+.live{font-family:var(--serif);font-size:28px;line-height:1.2;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--faint)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:16px;letter-spacing:.04em}
+.hud{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.render main{padding:0;max-width:none}
+.render header,.render .label,.render .picker,.render .controls,.render .card,.render .hint{display:none}
+.render .stage{width:1280px;border-radius:0}
+@media (max-width:560px){.card{padding:20px 18px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Study 03 / transitions &amp; rhythm</p>
+    <h1>Transitions <em>lab</em></h1>
+    <p class="sub">Three scenes, joined four ways, all on a 120 BPM beat. Pick a technique, slow it down, switch it off. Turn on sound to hear the beat.</p>
+  </header>
+
+  <p class="label">Show</p>
+  <div class="picker" id="picker"></div>
+
+  <div class="stage">
+    <svg id="sv" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" aria-label="Animation stage">
+      <defs>
+        <clipPath id="wipeClip"><path id="wipeP" d="M0 0H800V450H0Z"/></clipPath>
+        <clipPath id="irisClip"><circle id="irisC" cx="400" cy="225" r="0"/></clipPath>
+      </defs>
+      <!-- Scene A: paper, the word "one" with a tomato o -->
+      <g id="A">
+        <rect width="800" height="450" fill="#EFE9DF"/>
+        <circle id="oDot" r="36" fill="#E4572E"/>
+        <text id="tn" font-family="Instrument Serif" font-style="italic" font-size="170" fill="#191817">n</text>
+        <text id="te" font-family="Instrument Serif" font-style="italic" font-size="170" fill="#191817">e</text>
+      </g>
+      <!-- Scene B: tomato, heart that morphs into a star -->
+      <g id="B">
+        <rect width="800" height="450" fill="#E4572E"/>
+        <g id="ghosts"></g>
+        <path id="shape" fill="#EFE9DF"/>
+      </g>
+      <!-- Scene C: ink, "on the beat" -->
+      <g id="C" clip-path="url(#wipeClip)">
+        <rect width="800" height="450" fill="#191817"/>
+        <g id="words" font-family="Instrument Serif" font-size="112">
+          <text fill="#F3EEE6">on</text><text fill="#F3EEE6">the</text><text fill="#E4572E" font-style="italic">beat</text>
+        </g>
+      </g>
+      <path id="stripe" fill="#EFE9DF"/>
+      <!-- Back to the start: empty paper -->
+      <g id="Z"><rect id="zRect" width="800" height="450" fill="#EFE9DF"/></g>
+      <!-- HUD -->
+      <g id="hud" class="hud">
+        <g id="hudL"><text x="22" y="30">Motion study <tspan opacity=".45">/ 03</tspan></text>
+        <text id="pl" x="22" y="430"></text></g>
+        <g id="hudR"><text id="tc" x="778" y="30" text-anchor="end">00:00.00</text>
+        <text id="bt" x="700" y="430" text-anchor="end">Beat 1</text>
+        <g id="bdots"></g></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button id="pp" aria-label="Pause" style="min-width:84px">Pause</button>
+    <button id="snd" aria-pressed="false">Sound off</button>
+    <div class="seg" id="speed" aria-label="Speed"></div>
+    <div class="seg" id="compare" aria-label="Compare"></div>
+    <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Timeline">
+    <span class="time" id="tm">0.00s</span>
+  </div>
+
+  <div class="card" id="info"></div>
+  <p class="hint">Space plays or pauses. Left and right arrows step frame by frame while paused.</p>
+</main>
+
+<script>
+const INFO={
+  matchcut:{name:"Match cut",what:"The last shape of one scene becomes the first shape of the next, so the eye has a bridge to follow.",watch:"The tomato o in “one” crouches a little, then grows until it fills the frame. That red frame is already the next scene. You never see a cut.",without:"A crossfade: the word dissolves into red. It works, but the two scenes have nothing to do with each other.",prompt:"Make the o drift to the center while it grows, and overshoot a little when it fills the frame."},
+  morph:{name:"Morph",what:"One shape turns into another by moving the same points to new places.",watch:"Every point on the heart's outline slides to a matching point on the star. The dip at the top of the heart rises into the star's top point. It's the same object with a new meaning.",without:"The heart disappears and a star pops in. A jump, not a change.",prompt:"On the next beat, morph the star into a circle."},
+  smear:{name:"Smear",what:"A very fast move needs a trace, or it reads as a jump.",watch:"The star crouches left (anticipation), then whips right. While it's fast it stretches along the move and leaves fading copies, like a long exposure. Pause and step frame by frame to see the smear.",without:"A crisp star in a few far-apart spots. At full speed it strobes.",prompt:"Make the smear longer, and squash the star more when it crouches."},
+  wipe:{name:"Mask wipe",what:"The new scene appears through a moving shape instead of a fade.",watch:"The dark scene enters behind the star along a slanted edge with a thin light stripe. The wipe moves the way the star went, so the star seems to drag it in. At the end a circle opens from the center and brings back the empty start.",without:"Crossfades: the scenes dissolve through each other, and the push is gone.",prompt:"Make the wipe a circle that opens from where the star left the frame."},
+  rhythm:{name:"Rhythm",what:"Cuts and landings fall on a steady beat. 120 BPM is one beat every 0.5 seconds.",watch:"Turn on sound. The click is the beat, and the thump is something landing. “on”, “the” and “beat” each land on a click, and so does every cut before them.",without:"The same moves, nudged 0.1–0.25 s off the grid. You hear a stumble even if you can't say why.",prompt:"Change the tempo to 100 BPM and move every landing onto the new grid."}
+};
+const KEYS=Object.keys(INFO);
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const D=8,BEAT=0.5,CX=400,CY=232,PAPER="#EFE9DF",INK="#191817";
+const state={mode:"all",without:false,speed:0.5,playing:true,tv:0,sound:false,lastT:null};
+
+const cl=x=>Math.max(0,Math.min(1,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eIn=u=>u*u*u,eOut=u=>1-Math.pow(1-u,3),io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,quad=u=>u*u;
+const back=u=>{const c=2.2;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
+
+/* ---------- shapes: heart and star with the same 120 points ---------- */
+const N=120,heart=[],star=[];
+(function(){
+  const k=5.6,SR=100,Sr=42,V=[];
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?Sr:SR;V.push([r*Math.cos(a),r*Math.sin(a)]);}
+  const cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+  for(let i=0;i<N;i++){
+    const s=i/N*Math.PI*2;
+    const hx=16*Math.pow(Math.sin(s),3),hy=13*Math.cos(s)-5*Math.cos(2*s)-2*Math.cos(3*s)-Math.cos(4*s);
+    const p=[k*hx,-k*(hy+2.5)];heart.push(p);
+    const a=Math.atan2(p[1],p[0]),dir=[Math.cos(a),Math.sin(a)];
+    let best=null;
+    for(let j=0;j<10;j++){
+      const P=V[j],Q=V[(j+1)%10],E=[Q[0]-P[0],Q[1]-P[1]],den=cross(dir,E);
+      if(Math.abs(den)<1e-9)continue;
+      const r=cross(P,E)/den,u=cross(P,dir)/den;
+      if(r>0&&u>=-1e-6&&u<=1+1e-6&&(best===null||r<best))best=r;
+    }
+    star.push([best*dir[0],best*dir[1]]);
+  }
+})();
+const pathOf=m=>{let d="";for(let i=0;i<N;i++){const x=lerp(heart[i][0],star[i][0],m),y=lerp(heart[i][1],star[i][1],m);d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}return d+"Z";};
+
+/* ---------- layout, measured once fonts are ready ---------- */
+const L={};
+function layout(){
+  const tn=$("tn"),te=$("te"),r=36,gap=6;
+  const wn=tn.getComputedTextLength(),we=te.getComputedTextLength(),total=2*r+gap+wn+we-4,x0=CX-total/2,base=290;
+  L.o=[x0+r,base-r-2];L.n=x0+2*r+gap;L.e=L.n+wn-4;L.base=base;
+  tn.setAttribute("y",base);te.setAttribute("y",base);
+  const ws=[...$("words").children],sp=34,widths=ws.map(w=>w.getComputedTextLength());
+  let x=CX-(widths.reduce((a,b)=>a+b,0)+sp*2)/2;
+  L.words=ws.map((w,i)=>{const cx=x+widths[i]/2;x+=widths[i]+sp;w.setAttribute("x",-widths[i]/2);w.setAttribute("y",0);return cx;});
+  const bd=$("bdots");bd.innerHTML="";
+  for(let i=0;i<4;i++){const c=document.createElementNS(NS,"circle");c.setAttribute("cx",722+i*14);c.setAttribute("cy",426);c.setAttribute("r",3.5);bd.appendChild(c);}
+  const gh=$("ghosts");gh.innerHTML="";
+  for(let i=0;i<7;i++){const p=document.createElementNS(NS,"path");p.setAttribute("fill",PAPER);gh.appendChild(p);}
+}
+
+/* ---------- timing: every event sits on the beat grid unless rhythm is off ---------- */
+function config(){
+  const p={matchcut:true,morph:true,smear:true,wipe:true,rhythm:true};
+  if(state.mode!=="all"&&state.without)p[state.mode]=false;
+  const o=v=>p.rhythm?0:v;
+  const T={aL:0.5+o(.13),antic:1.5+o(.17),cut:2.0+o(.17),heart:2.5+o(.11),morph:3.0+o(-.14),crouch:3.5+o(.09),whip:3.85+o(.09),
+    wipe:3.95+o(.16),words:[5+o(.19),5.5+o(-.11),6+o(.24)],exit:7.0+o(.12),iris:7.5+o(-.14)};
+  T.hits=[T.aL,T.cut,T.heart,T.morph+.5,T.wipe+.55,...T.words,Math.min(T.iris+.5,D-.001)];
+  return {p,T};
+}
+function range(){
+  switch(state.mode){
+    case "matchcut":return [1.1,2.8];
+    case "morph":return [2.6,3.9];
+    case "smear":return [3.3,4.5];
+    case "wipe":return [3.6,5.1];
+    case "rhythm":return [4.4,6.7];
+    default:return [0,D];
+  }
+}
+const PHASES=[[0,1.45,"rhythm","Letters land on the beat grid, one every half beat."],[1.45,2.1,"matchcut","The o grows until it becomes the next scene."],[2.1,3.55,"morph","The heart turns into a star, point by point."],[3.55,4.05,"smear","The star whips away, stretched and smeared."],[4.05,4.65,"wipe","The dark scene follows it in along a slanted edge."],[4.65,7.4,"rhythm","Each word lands right on a beat."],[7.4,D+.01,"wipe","A circle opens and brings back the empty start, so it loops."]];
+
+const show=(id,v)=>$(id).setAttribute("visibility",v?"visible":"hidden");
+function starX(tt,T){
+  const c=io(seg(tt,T.crouch,T.whip)),w=quad(seg(tt,T.whip,T.whip+.22));
+  return CX-40*c+800*w;
+}
+
+function render(){
+  const {p,T}=config(),[a,b]=range();
+  if(state.tv<a||state.tv>b)state.tv=a;
+  const t=((state.tv%D)+D)%D;
+
+  /* Scene A */
+  const R0=36,cover=Math.hypot(Math.max(L.o[0],800-L.o[0]),Math.max(L.o[1],450-L.o[1]))+4;
+  const pop=back(seg(t,T.aL-.35,T.aL));
+  let r=R0*Math.max(0,pop);
+  if(p.matchcut){
+    r*=1-.18*eOut(seg(t,T.antic,T.antic+.2));
+    const g=seg(t,T.antic+.2,T.cut);
+    if(g>0)r=lerp(R0*.82,cover,eIn(g));
+  }
+  const oD=$("oDot");oD.setAttribute("cx",L.o[0]);oD.setAttribute("cy",L.o[1]);oD.setAttribute("r",Math.max(0,r));
+  [["tn",L.n,.25],["te",L.e,.5]].forEach(([id,x,dl],i)=>{
+    const land=T.aL+dl,u=seg(t,land-.35,land),ex=p.matchcut?eIn(seg(t,T.antic+i*.05,T.antic+.25+i*.05)):0;
+    const el=$(id);el.setAttribute("x",x+60*ex);
+    el.setAttribute("transform","translate(0 "+((1-back(u))*70)+")");
+    el.setAttribute("opacity",cl(u*3)*(1-ex));
+  });
+  show("A",t<T.cut+.01||t>=T.iris);
+
+  /* Scene B */
+  const bOn=p.matchcut?(t>=T.cut?1:0):seg(t,T.antic+.1,T.cut);
+  show("B",bOn>0&&t<T.wipe+.56);
+  $("B").setAttribute("opacity",bOn);
+  const hs=back(seg(t,T.heart-.4,T.heart));
+  const m=p.morph?io(seg(t,T.morph,T.morph+.5)):(t>=T.morph+.25?1:0);
+  const rot=0,mp=p.morph?Math.sin(Math.PI*seg(t,T.morph,T.morph+.5)):0;
+  const x=starX(t,T),cr=io(seg(t,T.crouch,T.whip))*(1-seg(t,T.whip,T.whip+.08));
+  let sx=(1-.16*cr)*(1-.08*mp),sy=(1+.1*cr)*(1+.06*mp);
+  const v=(x-starX(t-.008,T))/.008;
+  const smearing=p.smear&&v>150;
+  if(smearing){const k=1+Math.min(v/4000,.7);sx*=k;sy/=Math.sqrt(k);}
+  const sh=$("shape");sh.setAttribute("d",pathOf(m));
+  sh.setAttribute("transform","translate("+x.toFixed(1)+" "+CY+") scale("+(sx*hs).toFixed(3)+" "+(sy*hs).toFixed(3)+") rotate("+rot+")");
+  sh.setAttribute("visibility",t>T.heart-.4?"visible":"hidden");
+  [...$("ghosts").children].forEach((g,i)=>{
+    if(!smearing){g.setAttribute("visibility","hidden");return;}
+    const gx=starX(t-(i+1)*.011,T);
+    g.setAttribute("visibility","visible");g.setAttribute("d",sh.getAttribute("d"));
+    g.setAttribute("opacity",(.32*(1-i/7)).toFixed(3));
+    g.setAttribute("transform","translate("+gx.toFixed(1)+" "+CY+") scale("+(sx*.96).toFixed(3)+" "+(sy*.96).toFixed(3)+") rotate("+rot+")");
+  });
+
+  /* Scene C + wipe */
+  const k=seg(t,T.wipe,T.wipe+.55),stripe=$("stripe");
+  show("C",t>=T.wipe);
+  if(p.wipe){
+    const e=lerp(-150,950,io(k));
+    $("wipeP").setAttribute("d","M-10 -10L"+(e+70)+" -10L"+(e-70)+" 460L-10 460Z");
+    $("C").setAttribute("opacity",1);
+    stripe.setAttribute("d","M"+(e+70)+" -10L"+(e+84)+" -10L"+(e-56)+" 460L"+(e-70)+" 460Z");
+    stripe.setAttribute("visibility",k>0&&k<1?"visible":"hidden");
+  }else{
+    $("wipeP").setAttribute("d","M0 0H800V450H0Z");
+    $("C").setAttribute("opacity",k);
+    stripe.setAttribute("visibility","hidden");
+  }
+  [...$("words").children].forEach((w,i)=>{
+    const land=T.words[i],d=seg(t,land-.2,land),q=t-land;
+    const bump=q>0&&q<.18?.07*Math.sin(Math.PI*q/.18):0;
+    const xo=seg(t,T.exit+i*.06,T.exit+.3+i*.06);
+    const y=270-(1-eOut(d))*55+eIn(xo)*80;
+    w.setAttribute("transform","translate("+L.words[i].toFixed(1)+" "+y.toFixed(1)+") scale("+(1+bump)+")");
+    w.setAttribute("opacity",cl(d*4)*(1-xo));
+  });
+
+  /* Back to start: iris */
+  const ir=seg(t,T.iris,T.iris+.5);
+  show("Z",t>=T.iris);
+  if(p.wipe){$("Z").setAttribute("clip-path","url(#irisClip)");$("irisC").setAttribute("r",(eIn(ir)*470).toFixed(1));$("Z").setAttribute("opacity",1);}
+  else{$("Z").removeAttribute("clip-path");$("Z").setAttribute("opacity",ir);}
+
+  /* HUD */
+  /* HUD turns light where the dark scene covers it: left side first, as the wipe edge passes */
+  const edge=p.wipe?lerp(-150,950,io(k)):(k>.5?2000:-2000);
+  const irisR=p.wipe?eIn(ir)*470:(ir>.5?2000:0);
+  const darkAt=xx=>t>=T.wipe&&edge>xx+60&&!(t>=T.iris&&irisR>Math.hypot(xx-CX,200));
+  $("hudL").setAttribute("fill",darkAt(80)?"#F3EEE6":INK);
+  $("hudR").setAttribute("fill",darkAt(720)?"#F3EEE6":INK);
+  const beatN=Math.floor(t/BEAT),bi=beatN%4,since=t-beatN*BEAT;
+  [...$("bdots").children].forEach((c,i)=>{
+    c.setAttribute("opacity",i===bi?1:.3);
+    c.setAttribute("r",i===bi?3.5+2.5*Math.max(0,1-since/.15):3.5);
+  });
+  $("bt").textContent="Bar "+(Math.floor(beatN/4)+1)+" · beat "+(bi+1);
+  const secs=Math.floor(t),cs=Math.floor((t-secs)*100);
+  $("tc").textContent="00:0"+secs+"."+String(cs).padStart(2,"0");
+
+  const ph=PHASES.findIndex(x=>t>=x[0]&&t<x[1]);
+  if(state.mode==="all"){
+    if(ph>=0){
+      const key=PHASES[ph][2];
+      $("pl").textContent=INFO[key].name;
+      const live=$("live");if(live&&live.textContent!==PHASES[ph][3])live.textContent=PHASES[ph][3];
+      document.querySelectorAll(".chip").forEach(ch=>ch.classList.toggle("on",ch.dataset.k===key));
+    }
+  }else $("pl").textContent=INFO[state.mode].name+(state.without?" / off":"");
+
+  /* sound: clicks on beats, thumps on landings */
+  if(state.sound&&state.playing&&state.lastT!==null&&t>state.lastT){
+    const p0=state.lastT;
+    for(let bt=Math.ceil(p0/BEAT)*BEAT;bt<=t;bt+=BEAT)if(bt>p0)click(Math.round(bt/BEAT)%4===0);
+    T.hits.forEach(h=>{if(h>p0&&h<=t)thump();});
+  }
+  state.lastT=t;
+
+  $("scrub").value=Math.round((state.tv-a)/(b-a)*1000);
+  $("tm").textContent=t.toFixed(2)+"s";
+}
+
+/* ---------- audio ---------- */
+let ac=null;
+function tone(freq,dur,gain,type){
+  if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,n);
+  if(type==="sine")o.frequency.exponentialRampToValueAtTime(freq*.45,n+dur);
+  g.gain.setValueAtTime(gain,n);g.gain.exponentialRampToValueAtTime(.0001,n+dur);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+dur+.02);
+}
+const click=down=>tone(down?1600:1000,.035,.12,"square");
+const thump=()=>tone(150,.16,.55,"sine");
+$("snd").onclick=()=>{
+  if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+  state.sound=!state.sound;
+  $("snd").textContent=state.sound?"Sound on":"Sound off";
+  $("snd").classList.toggle("on",state.sound);$("snd").setAttribute("aria-pressed",state.sound);
+};
+
+/* ---------- UI ---------- */
+function buildPicker(){
+  const pk=$("picker");pk.innerHTML="";
+  [["all","All together"],...KEYS.map(k=>[k,INFO[k].name])].forEach(([k,n],i)=>{
+    const bt=document.createElement("button");bt.innerHTML=(i?"<span>0"+i+"</span>":"")+n;bt.className=state.mode===k?"on":"";
+    bt.onclick=()=>{state.mode=k;state.without=false;state.tv=-1;state.lastT=null;refresh();};
+    pk.appendChild(bt);
+  });
+}
+function buildSpeed(){
+  const sp=$("speed");sp.innerHTML="";
+  [0.1,0.25,0.5,1].forEach(v=>{
+    const bt=document.createElement("button");bt.textContent=v+"×";bt.className=state.speed===v?"on":"";
+    bt.onclick=()=>{state.speed=v;buildSpeed();};
+    sp.appendChild(bt);
+  });
+}
+function buildCompare(){
+  const cp=$("compare");cp.innerHTML="";
+  if(state.mode==="all"){cp.style.display="none";return;}
+  cp.style.display="";
+  [[false,"With"],[true,"Without"]].forEach(([v,label])=>{
+    const bt=document.createElement("button");bt.textContent=label;bt.className=state.without===v?"on":"";
+    bt.onclick=()=>{state.without=v;state.tv=-1;state.lastT=null;refresh();};
+    cp.appendChild(bt);
+  });
+}
+function buildInfo(){
+  const info=$("info");
+  if(state.mode==="all"){
+    info.innerHTML='<p class="label">Happening now</p><p class="live" id="live">&nbsp;</p><div class="chips">'+KEYS.map(k=>'<span class="chip" data-k="'+k+'">'+INFO[k].name+'</span>').join("")+'</div>';
+    return;
+  }
+  const i=KEYS.indexOf(state.mode),d=INFO[state.mode];
+  info.innerHTML='<p class="label">0'+(i+1)+' / technique</p><h2>'+d.name+'</h2><p class="what">'+d.what+'</p><div class="grid"><div><p class="label">What to watch</p><p>'+d.watch+'</p></div><div><p class="label">Without it</p><p>'+d.without+'</p></div></div><div class="prompt"><p class="label">Try asking Claude</p>“'+d.prompt+'”</div>';
+}
+function setPlaying(v){state.playing=v;state.lastT=null;$("pp").textContent=v?"Pause":"Play";$("pp").setAttribute("aria-label",v?"Pause":"Play");}
+function refresh(){buildPicker();buildCompare();buildInfo();render();}
+
+$("pp").onclick=()=>setPlaying(!state.playing);
+$("scrub").oninput=()=>{const [a,b]=range();state.tv=a+(b-a)*parseInt($("scrub").value,10)/1000;setPlaying(false);};
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"&&e.code!=="Space")return;
+  if(e.code==="Space"){e.preventDefault();setPlaying(!state.playing);}
+  if(!state.playing&&(e.code==="ArrowRight"||e.code==="ArrowLeft")){e.preventDefault();state.tv+=(e.code==="ArrowRight"?1:-1)/30;const [a,b]=range();state.tv=Math.max(a,Math.min(b,state.tv));}
+});
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(state.playing){
+    const [a,b]=range();
+    state.tv+=dt*state.speed;
+    if(state.tv>b){state.tv=a+(state.tv-b);state.lastT=null;}
+  }
+  render();requestAnimationFrame(loop);
+}
+
+const params=new URLSearchParams(location.search);
+if(params.get("theme"))document.documentElement.dataset.theme=params.get("theme");
+document.fonts.ready.then(()=>{
+  layout();
+  if(params.has("render")){
+    document.body.classList.add("render");
+    state.playing=false;
+    window.renderAt=v=>{state.tv=v;render();};
+    window.duration=()=>D;
+    window.ready=true;
+  }
+  buildSpeed();refresh();requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

@@ -11,16 +11,16 @@ test('archive rejects empty content but accepts videos, literal source and notes
   assert.equal(validateMotionWork({title:'Code',type:'code',code:'<script>alert(1)</script>'}),null)
   assert.equal(validateMotionWork({title:'Notes',type:'text',text:'A field note'}),null)
 })
-test('TV and journal can be selected from their viewing positions and route to the correct archive',()=>{
+test('TV and crystal specimen can be selected from their viewing positions and route to the correct archive',()=>{
   const previous=globalThis.document
   const ctx=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:()=>{}})
   globalThis.document={createElement:()=>({getContext:()=>ctx})}
   const scene=new THREE.Scene(),textures=[],targets=[],opened=[]
   try{
     buildMysteryShack(scene,{textures,targets,onOpen:type=>opened.push(type)});scene.updateMatrixWorld(true)
-    for(const [origin,destination,type] of [[new THREE.Vector3(4.8,2,2),new THREE.Vector3(4.6,2,-2),'video'],[new THREE.Vector3(-4.8,3,2),new THREE.Vector3(-4.8,1.43,.2),'code']]){
+    for(const [origin,destination,type] of [[new THREE.Vector3(4.8,2,2),new THREE.Vector3(4.6,2,-2),'video'],[new THREE.Vector3(-3.65,3,.2),new THREE.Vector3(-3.65,1.65,.2),'code']]){
       const ray=new THREE.Raycaster(origin,destination.clone().sub(origin).normalize())
-      let object=ray.intersectObjects(targets,true)[0]?.object
+      let object=ray.intersectObjects(scene.children,true)[0]?.object
       while(object&&!object.userData.activate)object=object.parent
       assert.ok(object,`${type} has a reachable selection target`);object.userData.activate();assert.equal(opened.at(-1),type)
     }

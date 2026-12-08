@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All of the Lights edit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Yellowtail&family=Instrument+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=block" rel="stylesheet">
+<style>
+:root{--bg:#1C0709;--card:#2A0D10;--ink:#F6E7D2;--muted:#D9B3A6;--faint:#A0726A;--line:rgba(242,184,59,.22);--accent:#F2B83B;
+  --sans:"Instrument Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:40px 16px 64px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
+h1{font-family:"Anton",sans-serif;font-weight:400;font-size:clamp(40px,7vw,64px);line-height:1;letter-spacing:.01em;margin:0 0 12px;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 28px;max-width:600px}
+.stage{border-radius:6px;overflow:hidden;background:#D8232A;outline:3px solid #C9962E;outline-offset:-3px}
+.stage svg{display:block;width:100%;height:auto}
+button{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:7px 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 28px}
+.seg{display:inline-flex;gap:4px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.time{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:56px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px 24px}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 8px}
+.beats{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.beats li{display:grid;grid-template-columns:86px 1fr;gap:12px}
+.beats b{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--accent);padding-top:2px}
+.render main{padding:0;max-width:none}
+.render header,.render .controls,.render .card{display:none}
+.render .stage{width:1280px;border-radius:0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Study 03 / edit · 142 BPM</p>
+    <h1>All of the <em>lights</em></h1>
+    <p class="sub">Түстер <i>My Beautiful Dark Twisted Fantasy</i> мұқабасынан: қызыл, алтын жиек, мозаиканың көк және тері реңктері. Әннің әр жолындағы образ фигураға айналды: көліктер жарық ізіне, жұлдыз құйрықты жұлдызға, шамдар Вегас маркизіне. Бәрі 142 BPM битке түседі.</p>
+  </header>
+
+  <div class="stage">
+    <svg id="sv" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" aria-label="Edit stage">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="bigglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="g0"><stop offset="0" stop-color="#F1C6A8" stop-opacity="0"/><stop offset="1" stop-color="#F1C6A8"/></linearGradient>
+        <linearGradient id="g1"><stop offset="0" stop-color="#6FA3DE" stop-opacity="0"/><stop offset="1" stop-color="#6FA3DE"/></linearGradient>
+        <linearGradient id="g2"><stop offset="0" stop-color="#F2B83B" stop-opacity="0"/><stop offset="1" stop-color="#F2B83B"/></linearGradient>
+        <clipPath id="wipeClip"><path id="wipeP" d="M0 0H800V450H0Z"/></clipPath>
+        <clipPath id="irisClip"><circle id="irisC" cx="400" cy="225" r="1000"/></clipPath>
+      </defs>
+      <g clip-path="url(#irisClip)">
+        <rect width="800" height="450" fill="#D8232A"/>
+        <rect id="s2bg" width="800" height="450" fill="#7E1018" opacity="0"/>
+        <!-- 1 · cars: light trails -->
+        <text id="kw1" font-family="Anton" font-size="170" fill="#F6E7D2" text-anchor="middle" letter-spacing="6"></text>
+        <g id="S1"></g>
+        <!-- 2 · stars -->
+        <g id="S2"><g id="field"></g><g id="sparks"></g><g id="ghosts"></g><path id="star" fill="#F2B83B" filter="url(#glow)"/></g>
+        <text id="kw2" font-family="Anton" font-size="96" fill="#F6E7D2" text-anchor="middle" letter-spacing="8"></text>
+        <!-- 3 · lights: marquee -->
+        <g id="S3" clip-path="url(#wipeClip)"><g id="S3z">
+          <rect width="800" height="450" fill="#5E0E14"/>
+          <rect x="110" y="95" width="580" height="260" fill="#D8232A"/>
+          <rect x="104" y="89" width="592" height="272" fill="none" stroke="#C9962E" stroke-width="6"/>
+          <g id="bulbs"></g>
+          <g id="words" font-family="Anton" font-size="66" letter-spacing="2"></g>
+        </g></g>
+        <path id="stripe" fill="#F2B83B" filter="url(#glow)"/>
+        <!-- 4 · Vegas neon -->
+        <g id="S4">
+          <text x="400" y="262" text-anchor="middle" font-family="Yellowtail" font-size="190" fill="none" stroke="#9E1820" stroke-width="5" id="vOff"></text>
+          <text x="400" y="262" text-anchor="middle" font-family="Yellowtail" font-size="190" fill="none" stroke="#F6D27A" stroke-width="5" filter="url(#bigglow)" id="vOn"></text>
+          <path id="uline" d="M230 352 C 330 368, 480 368, 580 346" fill="none" stroke="#6FA3DE" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+        </g>
+      </g>
+      <g id="hud" font-family="DM Mono" font-size="11" letter-spacing=".8" fill="#F6E7D2" opacity=".75">
+        <text x="22" y="30">ALL OF THE LIGHTS / EDIT</text>
+        <text id="tc" x="778" y="30" text-anchor="end">00:00.00</text>
+        <text id="bt" x="700" y="430" text-anchor="end">BEAT 1</text>
+        <g id="bdots"></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <button id="pp" style="min-width:84px">Pause</button>
+    <button id="snd" aria-pressed="false">Sound off</button>
+    <div class="seg" id="speed"></div>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline">
+    <span class="time" id="tm">0.00s</span>
+  </div>
+
+  <div class="card">
+    <p class="label">Бит бойынша не болады</p>
+    <ul class="beats">
+      <li><b>beat 0–6</b><span><b style="color:#F1C6A8;font-family:inherit">Cars.</b> Көліктер жарық ізі болып зымырайды. Неғұрлым жылдам болса, ізі соғұрлым ұзын (smear).</span></li>
+      <li><b>beat 6–7</b><span><b style="color:#F2B83B;font-family:inherit">Match cut + morph.</b> Соңғы көліктің фарасы ортаға тоқтап, жұлдызға айналады.</span></li>
+      <li><b>beat 7–12</b><span><b style="color:#F2B83B;font-family:inherit">Stars.</b> Жұлдыз бүгіліп алады да (anticipation), құйрықты жұлдыз болып ұшып кетеді. Оның ізі келесі сахнаны ашады (mask wipe).</span></li>
+      <li><b>beat 12–19</b><span><b style="color:#6FA3DE;font-family:inherit">Lights.</b> Маркиз шамдары битпен жүгіреді, төрт сөз төрт битке түседі, 16-битте бәрі жарқ етеді.</span></li>
+      <li><b>beat 19–24</b><span><b style="color:#F1C6A8;font-family:inherit">Vegas.</b> Шамдарды кесіп өтіп (zoom-through), неон жазуы жыпылықтап жанады. Дөңгелек жабылады да, бәрі басынан қайталанады.</span></li>
+    </ul>
+  </div>
+</main>
+
+<script>
+/* ===== Экрандағы сөздер. Толық жолдарды осы жерге өзің қоя аласың ===== */
+const TEXT={
+  cars:"CARS",
+  stars:"STARS",
+  lights:["ALL","OF","THE","LIGHTS"],
+  vegas:"Vegas"
+};
+/* ===================================================================== */
+
+const $=id=>document.getElementById(id);
+const NS="http://www.w3.org/2000/svg";
+const BPM=142,B=60/BPM,BEATS=24,D=BEATS*B,CX=400,CY=225;
+const GOLD="#F2B83B",PINK="#F1C6A8",CYAN="#6FA3DE",TEAL="#3E8A6E";
+const state={speed:1,playing:true,tv:0,sound:false,lastT:null};
+
+const cl=x=>Math.max(0,Math.min(1,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eIn=u=>u*u*u,eOut=u=>1-Math.pow(1-u,3),io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,quad=u=>u*u;
+const back=u=>{const c=2.2;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)};
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let x=s;x=Math.imul(x^x>>>15,x|1);x^=x+Math.imul(x^x>>>7,x|61);return((x^x>>>14)>>>0)/4294967296;};}
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+
+/* ---------- circle → star, same 120 points ---------- */
+const N=120,STAR=[],ANG=[];
+(function(){
+  const V=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?30:72;V.push([r*Math.cos(a),r*Math.sin(a)]);}
+  const cr=(a,b)=>a[0]*b[1]-a[1]*b[0];
+  for(let i=0;i<N;i++){
+    const a=-Math.PI/2+i/N*Math.PI*2,d=[Math.cos(a),Math.sin(a)];let best=1e9;
+    for(let j=0;j<10;j++){const P=V[j],Q=V[(j+1)%10],E=[Q[0]-P[0],Q[1]-P[1]],den=cr(d,E);if(Math.abs(den)<1e-9)continue;
+      const r=cr(P,E)/den,u=cr(P,d)/den;if(r>0&&u>=-1e-6&&u<=1+1e-6&&r<best)best=r;}
+    ANG.push(d);STAR.push([best*d[0],best*d[1]]);
+  }
+})();
+const starPath=m=>{let s="";for(let i=0;i<N;i++){const x=lerp(ANG[i][0]*44,STAR[i][0],m),y=lerp(ANG[i][1]*44,STAR[i][1],m);s+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}return s+"Z";};
+const STAR_D=starPath(1);
+
+/* ---------- scene 1 data: light trails (beat, lane y, colour) ---------- */
+const STREAKS=[[0,340,0],[.25,390,2],[.75,298,1],[1,250,0],[1.5,388,0],[1.75,170,1],[2.25,262,2],[2.5,350,1],[3,322,1],[3.25,130,2],[3.5,366,0],[3.75,205,0],[4,282,2],[4.25,410,1]];
+const HITS=[1,6,8,10,12,13,14,15,16,20];
+
+let L={};
+function build(){
+  const s1=$("S1");
+  L.streaks=STREAKS.map(([b,y,c])=>{const g=mk("g",{},s1);return{b,y,c,trail:mk("rect",{y:y-3,height:6,rx:3,fill:`url(#g${c})`},g),head:mk("circle",{cy:y,r:5.5,fill:"#fff",filter:"url(#glow)"},g)};});
+  const cg=mk("g",{},s1);
+  L.center={trail:mk("rect",{y:CY-3,height:6,fill:"url(#g2)"},cg),head:mk("circle",{cy:CY,r:6,fill:"#fff",filter:"url(#glow)"},cg)};
+  const r=rng(7),f=$("field");
+  L.field=[...Array(80)].map((_,i)=>mk("circle",{cx:(r()*800).toFixed(1),cy:(r()*450).toFixed(1),r:(.6+r()*1.4).toFixed(2),fill:"#F6E7D2"},f));
+  L.fieldPh=L.field.map(()=>r()*6.28);
+  L.ghosts=[...Array(6)].map(()=>mk("path",{d:STAR_D,fill:GOLD},$("ghosts")));
+  L.sparks=[...Array(28)].map(()=>mk("rect",{width:4,height:4,fill:"#F6E7D2"},$("sparks")));
+  L.sparkJ=[...Array(28)].map((_,i)=>{const q=rng(100+i);return[(q()-.5)*16,(q()-.5)*16];});
+  // marquee bulbs around the frame
+  const bx=110,by=95,bw=580,bh=260,per=2*(bw+bh),n=56,bulbs=$("bulbs");
+  L.bulbs=[...Array(n)].map((_,i)=>{let d=i/n*per,x,y;
+    if(d<bw){x=bx+d;y=by;}else if((d-=bw)<bh){x=bx+bw;y=by+d;}else if((d-=bh)<bw){x=bx+bw-d;y=by+bh;}else{d-=bw;x=bx;y=by+bh-d;}
+    return mk("rect",{x:(x-5).toFixed(1),y:(y-5).toFixed(1),width:10,height:10},bulbs);});
+  // words
+  $("kw1").textContent=TEXT.cars;$("kw2").textContent=TEXT.stars;
+  $("vOn").textContent=TEXT.vegas;$("vOff").textContent=TEXT.vegas;
+  const wg=$("words"),sp=18;
+  const ws=TEXT.lights.map((w,i)=>{const e=mk("text",{"text-anchor":"middle",fill:i===TEXT.lights.length-1?GOLD:"#F6E7D2"},wg);e.textContent=w;if(i===TEXT.lights.length-1)e.setAttribute("filter","url(#glow)");return e;});
+  const wd=ws.map(e=>e.getComputedTextLength());let x=CX-(wd.reduce((a,b)=>a+b,0)+sp*(ws.length-1))/2;
+  L.words=ws.map((e,i)=>{const cx=x+wd[i]/2;x+=wd[i]+sp;return{e,cx};});
+  const ul=$("uline");L.ulen=ul.getTotalLength();ul.setAttribute("stroke-dasharray",L.ulen);
+  const bd=$("bdots");for(let i=0;i<4;i++)mk("circle",{cx:722+i*14,cy:426,r:3.5},bd);
+}
+
+const vis=(el,v)=>el.setAttribute("visibility",v?"visible":"hidden");
+function slam(el,bt,land,x,y,exitA,exitB,dx){
+  const u=seg(bt,land,land+.3),x2=seg(bt,exitA,exitB);
+  const s=lerp(1.6,1,eOut(u));
+  el.setAttribute("transform",`translate(${(x+dx*eIn(x2)).toFixed(1)} ${y}) scale(${s.toFixed(3)})`);
+  el.setAttribute("opacity",(cl(u*3)*(1-x2)).toFixed(3));
+}
+function starPos(t){
+  const bt=t/B,a=io(seg(bt,9.5,10)),u=quad(seg(bt,10,10.6));
+  const x0=CX-26*a,y0=CY+18*a;
+  return [lerp(x0,1080,u),lerp(y0,-230,u)];
+}
+
+function render(){
+  const t=((state.tv%D)+D)%D,bt=t/B;
+
+  /* 1 · cars */
+  slam($("kw1"),bt,1,CX,288,5.2,5.7,-120);
+  L.streaks.forEach(s=>{
+    const X=tt=>lerp(-250,1080,Math.pow(seg(tt/B,s.b,s.b+1.1),1.35));
+    const x=X(t),v=(x-X(t-.01))/.01,len=Math.min(460,Math.max(0,v*.09));
+    const on=bt>=s.b&&bt<=s.b+1.1;
+    vis(s.trail,on);vis(s.head,on);
+    s.trail.setAttribute("x",(x-len).toFixed(1));s.trail.setAttribute("width",len.toFixed(1));s.head.setAttribute("cx",x.toFixed(1));
+  });
+  // match-cut streak: brakes in the middle, its headlight becomes the star
+  const CXf=tt=>lerp(-250,CX,eOut(seg(tt/B,4.6,6)));
+  const cx=CXf(t),cv=(cx-CXf(t-.01))/.01,clen=Math.min(460,Math.max(0,cv*.09));
+  const cOn=bt>=4.6&&bt<6;
+  vis(L.center.trail,cOn);vis(L.center.head,cOn);
+  L.center.trail.setAttribute("x",(cx-clen).toFixed(1));L.center.trail.setAttribute("width",clen.toFixed(1));
+  L.center.head.setAttribute("cx",cx.toFixed(1));L.center.head.setAttribute("r",lerp(6,9,seg(bt,5.6,6)).toFixed(2));
+
+  /* 2 · stars */
+  const s2=bt>=6&&bt<12.2;vis($("S2"),s2);
+  const fieldIn=seg(bt,6,7)*(1-seg(bt,11.5,12));
+  $("s2bg").setAttribute("opacity",(seg(bt,5.6,6.6)*(1-seg(bt,19.6,20))).toFixed(3));
+  L.field.forEach((c,i)=>c.setAttribute("opacity",(fieldIn*(.35+.65*Math.abs(Math.sin(t*1.7+L.fieldPh[i])))).toFixed(3)));
+  const m=io(seg(bt,6.1,7)),grow=lerp(9/44,1,back(seg(bt,6,7)));
+  const pulse=bt>=7&&bt<9.5?.06*Math.max(0,1-(bt%1)/.35):0;
+  const [px,py]=starPos(t),[qx,qy]=starPos(t-.01),vx=(px-qx)/.01,vy=(py-qy)/.01,v=Math.hypot(vx,vy);
+  const ang=Math.atan2(vy,vx)*180/Math.PI,ac=io(seg(bt,9.5,10))*(1-seg(bt,10,10.12));
+  const k=v>150?1+Math.min(v/3500,.9):1;
+  const tf=(x,y,sc)=>`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(k*sc*(1-.15*ac)).toFixed(3)} ${(sc/Math.sqrt(k)*(1+.1*ac)).toFixed(3)}) rotate(${(-ang).toFixed(1)}) rotate(${(72*m).toFixed(1)})`;
+  const st=$("star");st.setAttribute("d",starPath(m));
+  st.setAttribute("transform",tf(px,py,grow*(1+pulse)));
+  vis(st,bt>=6&&bt<10.75);
+  L.ghosts.forEach((g,i)=>{const on=v>150&&bt<10.75;vis(g,on);if(!on)return;const[gx,gy]=starPos(t-(i+1)*.012);
+    g.setAttribute("opacity",(.3*(1-i/6)).toFixed(3));g.setAttribute("transform",tf(gx,gy,.95));});
+  const t0=10*B,t1=10.6*B;
+  L.sparks.forEach((c,i)=>{const ts=t0+i*(t1-t0)/L.sparks.length,age=t-ts,life=.55;
+    const on=age>0&&age<life&&bt<12;vis(c,on);if(!on)return;const[x,y]=starPos(ts);
+    const sz=5*(1-age/life)+1;c.setAttribute("x",(x+L.sparkJ[i][0]-sz/2).toFixed(1));c.setAttribute("y",(y+L.sparkJ[i][1]+50*age*age-sz/2).toFixed(1));
+    c.setAttribute("width",sz.toFixed(2));c.setAttribute("height",sz.toFixed(2));c.setAttribute("opacity",(1-age/life).toFixed(3));c.setAttribute("fill",[GOLD,CYAN,PINK,"#F6E7D2"][i%4]);});
+  slam($("kw2"),bt,8,CX,118,9.4,9.8,0);
+
+  /* 3 · lights: diagonal wipe pulled by the shooting star's trail */
+  const w=io(seg(bt,10.55,12)),e=lerp(-170,970,w);
+  $("wipeP").setAttribute("d",`M-10 -10L${e+80} -10L${e-80} 460L-10 460Z`);
+  $("stripe").setAttribute("d",`M${e+80} -10L${e+92} -10L${e-68} 460L${e-80} 460Z`);
+  vis($("stripe"),w>0&&w<1);
+  const s3=bt>=10.55&&bt<20.1;vis($("S3"),s3);
+  const z=seg(bt,19,20);
+  $("S3z").setAttribute("transform",`translate(${CX} ${CY}) scale(${(1+7*eIn(z)).toFixed(3)}) translate(${-CX} ${-CY})`);
+  $("S3z").setAttribute("opacity",(1-seg(bt,19.55,20)).toFixed(3));
+  const cols=[GOLD,CYAN,PINK,TEAL];
+  L.bulbs.forEach((c,i)=>{
+    let lit,col=GOLD;
+    if(bt<16)lit=(i+Math.floor(bt*2))%4===0;
+    else if(bt<16.5)lit=true;
+    else{lit=(i+Math.floor(bt*4))%2===0;col=cols[Math.floor(bt)%4];}
+    c.setAttribute("fill",lit?col:"#8E1A20");c.setAttribute("filter",lit?"url(#glow)":"none");
+  });
+  L.words.forEach((w2,i)=>{
+    const land=12+i,u=seg(bt,land,land+.3),bump=bt>=16&&bt<16.6?.08*Math.sin(Math.PI*seg(bt,16,16.6)):0;
+    w2.e.setAttribute("transform",`translate(${w2.cx.toFixed(1)} 250) scale(${(lerp(1.7,1,eOut(u))+bump).toFixed(3)})`);
+    w2.e.setAttribute("opacity",cl(u*3).toFixed(3));
+  });
+
+  /* 4 · Vegas neon */
+  vis($("S4"),bt>=19.5);
+  const flick=bt>=20&&!(bt>=20.15&&bt<20.3)&&!(bt>=20.5&&bt<20.6)&&!(bt>=22.0&&bt<22.07);
+  $("vOn").setAttribute("opacity",flick?1:0);
+  $("vOff").setAttribute("opacity",seg(bt,19.5,20).toFixed(3));
+  $("uline").setAttribute("stroke-dashoffset",(L.ulen*(1-io(seg(bt,21,22)))).toFixed(1));
+  vis($("uline"),bt>=21);
+
+  /* iris closes into the black first frame */
+  $("irisC").setAttribute("r",(bt<23?1000:lerp(520,0,eIn(seg(bt,23,24)))).toFixed(1));
+
+  /* HUD */
+  const n=Math.floor(bt),since=bt-n;
+  [...$("bdots").children].forEach((c,i)=>{c.setAttribute("opacity",i===n%4?1:.3);c.setAttribute("r",i===n%4?3.5+2.5*Math.max(0,1-since/.35):3.5);});
+  $("bt").textContent="BEAT "+(n+1)+" / "+BEATS;
+  const secs=Math.floor(t),cs=Math.floor((t-secs)*100);
+  $("tc").textContent=(secs<10?"00:0":"00:")+secs+"."+String(cs).padStart(2,"0");
+
+  /* sound */
+  if(state.sound&&state.playing&&state.lastT!==null&&t>state.lastT){
+    const p0=state.lastT/B;
+    for(let b=Math.ceil(p0);b<=bt;b++)if(b>p0)click(b%4===0);
+    HITS.forEach(h=>{if(h>p0&&h<=bt)thump();});
+  }
+  state.lastT=t;
+  $("scrub").value=Math.round(t/D*1000);$("tm").textContent=t.toFixed(2)+"s";
+}
+
+/* ---------- audio ---------- */
+let ac=null;
+function tone(f,d,g,type){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);
+  if(type==="sine")o.frequency.exponentialRampToValueAtTime(f*.45,n+d);gn.gain.setValueAtTime(g,n);gn.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gn).connect(ac.destination);o.start(n);o.stop(n+d+.02);}
+const click=down=>tone(down?1600:1000,.035,.1,"square");
+const thump=()=>tone(140,.18,.6,"sine");
+$("snd").onclick=()=>{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();state.sound=!state.sound;
+  $("snd").textContent=state.sound?"Sound on":"Sound off";$("snd").classList.toggle("on",state.sound);$("snd").setAttribute("aria-pressed",state.sound);};
+
+/* ---------- controls ---------- */
+function setPlaying(v){state.playing=v;state.lastT=null;$("pp").textContent=v?"Pause":"Play";}
+function buildSpeed(){const sp=$("speed");sp.innerHTML="";[.25,.5,1].forEach(v=>{const b=document.createElement("button");b.textContent=v+"×";b.className=state.speed===v?"on":"";b.onclick=()=>{state.speed=v;buildSpeed();};sp.appendChild(b);});}
+$("pp").onclick=()=>setPlaying(!state.playing);
+$("scrub").oninput=()=>{state.tv=D*$("scrub").value/1000;setPlaying(false);};
+document.addEventListener("keydown",e=>{
+  if(e.code==="Space"){e.preventDefault();setPlaying(!state.playing);}
+  if(!state.playing&&(e.code==="ArrowRight"||e.code==="ArrowLeft")){e.preventDefault();state.tv+=(e.code==="ArrowRight"?1:-1)/30;}
+});
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(state.playing){state.tv+=dt*state.speed;if(state.tv>=D){state.tv-=D;state.lastT=null;}}
+  render();requestAnimationFrame(loop);}
+
+const params=new URLSearchParams(location.search);
+document.fonts.ready.then(()=>{
+  build();
+  if(params.has("render")){document.body.classList.add("render");state.playing=false;
+    window.renderAt=v=>{state.tv=v;render();};window.duration=()=>D;window.ready=true;}
+  buildSpeed();render();requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>

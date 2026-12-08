@@ -1,0 +1,87 @@
+/* All-work overview: the same journal palette as the case studies, laid out for fast scanning. */
+.case-world .work-index { max-width: 1240px; margin: 0 auto 48px; padding: 0 clamp(20px, 4.5vw, 64px) 48px; border: 1px solid #c99eaf99; border-radius: 10px; background: linear-gradient(125deg, #fff9f2f7, #f5e9eff7); box-shadow: 0 18px 70px #5f405b25; }
+.work-index a { color: inherit; }
+.work-intro { padding: 56px 0 32px; }
+.work-intro h1 { margin: 12px 0 16px; font: 400 clamp(36px, 6vw, 68px)/1.02 Georgia, serif; letter-spacing: -.02em; }
+.work-intro > p { max-width: 640px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.work-intro > p a { color: var(--accent); }
+.work-map { margin-top: 28px; padding: 20px 24px; border: 1px solid var(--line); border-radius: 10px; background: #fff8; max-width: 760px; }
+.work-map > p:first-child { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+.work-map ol { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 12px; }
+.work-map li { display: grid; gap: 2px; }
+.work-map li a { font-size: 16px; text-decoration: none; }
+.work-map li a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.work-map li small { margin-left: 6px; font-size: 12px; color: var(--muted); }
+.work-map li span { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.work-section, .work-contact { scroll-margin-top: 16px; }
+
+.work-section { padding: 40px 0 16px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.work-section > header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+.work-section > header span { font-size: 12px; color: var(--accent); }
+.work-section > header h2 { flex: 1; margin: 0; font: 400 clamp(26px, 3.4vw, 38px)/1.1 Georgia, serif; }
+.work-section > header a { font-size: 13px; color: var(--accent); }
+.work-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+.work-links a { color: var(--accent); text-underline-offset: 4px; }
+
+.work-projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 24px; }
+.work-projects article { display: flex; flex-direction: column; gap: 8px; }
+.work-projects small { font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+.work-projects h3 { margin: 0; font: 400 22px/1.2 Georgia, serif; }
+.work-projects h3 a { text-decoration: none; }
+.work-projects article > p:not(.work-links) { margin: 0; font-size: 15px; line-height: 1.6; }
+.work-project-image img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); transition: transform .2s; }
+.work-project-image:hover img { transform: translateY(-3px); }
+
+.work-series { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: 24px; padding: 20px 0 28px; }
+.work-series + .work-series { border-top: 1px dashed var(--line); }
+.work-series-text h3 { margin: 0 0 8px; font: 400 20px/1.2 Georgia, serif; letter-spacing: .03em; }
+.work-series-text p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.work-posters { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px; }
+.work-posters button { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: zoom-in; }
+.work-posters img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; box-shadow: 0 6px 18px #5f405b22; transition: transform .2s; }
+.work-posters button:hover img, .work-posters button:focus-visible img { transform: translateY(-4px); }
+.work-posters span { font-size: 12px; line-height: 1.3; }
+
+.work-motions { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+.work-motion { display: flex; flex-direction: column; gap: 12px; }
+.work-motion.is-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.work-motion video { width: 100%; aspect-ratio: 16 / 9; background: #1d1720; border-radius: 6px; }
+.work-motion h3 { margin: 0 0 6px; font: 400 22px/1.2 Georgia, serif; }
+.work-motion p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
+.work-motion-live { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; aspect-ratio: 16 / 9; border-radius: 6px; background: #1d1720; color: #f5e9ef !important; text-decoration: none; font-size: 14px; }
+.work-motion-live span { padding: 3px 8px; border-radius: 4px; background: #ff3b5c; font-size: 10px; letter-spacing: .1em; }
+.work-motion details { margin: 4px 0 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff8; }
+.work-motion summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); }
+.work-motion h4 { margin: 14px 0 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.work-motion details p { font-size: 13px; }
+
+.work-contact { padding: 40px 0 8px; border-top: 1px solid var(--line); }
+.work-contact h2 { margin: 0 0 8px; font: 400 32px/1.1 Georgia, serif; }
+.work-contact > p:not(.work-links) { color: var(--muted); font-size: 14px; }
+
+.work-viewer { max-width: min(1000px, 94vw); max-height: 94svh; padding: 0; border: 0; border-radius: 10px; background: #fff9f2; color: #493c48; display: grid; grid-template-columns: auto minmax(220px, 300px); overflow: hidden; }
+.work-viewer:not([open]) { display: none; }
+.work-viewer::backdrop { background: #2a1f28cc; backdrop-filter: blur(6px); }
+.work-viewer img { display: block; max-width: 100%; max-height: 90svh; object-fit: contain; background: #eee3e8; }
+.work-viewer-text { padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.work-viewer-text small { font-size: 11px; letter-spacing: .06em; color: #806879; }
+.work-viewer-text h3 { margin: 0; font: 400 26px/1.15 Georgia, serif; }
+.work-viewer-text p { margin: 0; font-size: 14px; line-height: 1.6; }
+.work-viewer-text nav { display: flex; gap: 8px; margin-top: auto; }
+.work-viewer-text button { flex: 1; padding: 10px; border: 1px solid #c99eaf; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+.work-viewer-text button:hover { background: #ead2df; }
+.work-viewer-close { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 28px; color: #493c48; cursor: pointer; }
+
+@media (max-width: 760px) {
+  .work-series, .work-motion.is-featured { grid-template-columns: 1fr; }
+  .work-posters { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .work-section > header { flex-wrap: wrap; }
+  .work-viewer { grid-template-columns: 1fr; overflow: auto; }
+  .work-viewer img { max-height: 62svh; margin: auto; }
+  .work-viewer-text { padding: 18px; }
+}
+
+/* Avenir Next has no Kazakh letters (ә ғ қ ң ө ұ ү і), so they fell back to another face. Plain Montserrat covers them with standard Cyrillic shapes (Alternates turns т into m, д into g). */
+.work-index { --site-font: 'Montserrat', 'Helvetica Neue', Arial, sans-serif; }
+.work-index :is(h1, h2, h3) { letter-spacing: -.015em; }
+.work-index strong { font-weight: 600; }

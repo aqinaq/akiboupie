@@ -60,5 +60,8 @@ translations.push(
   ['Күлгін тасты түрт', 'Touch the violet stone'],
   ['Мүсіннің күлгін тасын түртіп менімен таныс, жобалар үшін студияға бар немесе естеліктер үшін сандықты аш.', 'Touch the statue’s violet stone to meet me, visit the studio for projects, or open the chest for keepsakes.'],
   ['Үш орын — үш шағын жаңалық.', 'Three places, three little discoveries.'],
-  ['КҮЛГІН ТАСТАН ШЫҚҚАН ГОЛОГРАММА', 'A PROJECTION FROM THE VIOLET STONE']
+  ['КҮЛГІН ТАСТАН ШЫҚҚАН ГОЛОГРАММА', 'A PROJECTION FROM THE VIOLET STONE'],
+  ['Барлық жұмыстар', 'All work'],
+  ['Жүктелуде…', 'Loading…'],
+  ['Электрондық хат жаз', 'Write me an email']
 )

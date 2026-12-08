@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import { buildMysteryShack } from './mysteryShack.js'
-import { createCakeEating } from './cakeEating.js'
 import { buildGalleryMuseum } from './galleryMuseum.js'
-import { constrainGalleryMove } from './galleryLayout.js'
+import { constrainGalleryMove, facedWall, wallView } from './galleryLayout.js'
 import { buildDoors } from './doorModels.js'
 import { createReturnPortal } from './returnPortal.js'
 import { buildLobbyDecor } from './lobbyDecor.js'
@@ -32,8 +31,6 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
   let disposed = false, frame, travel = null, drag = null, yaw = 0, pitch = 0, previous = 0, elapsed = 0
   let dirty = true, decorEditor = null, activeGalleryRoom = -1, museum = null, shack = null, sized = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-  const eating = room === 'gallery' ? createCakeEating(camera, { reduced }) : null
-  if (eating) scene.add(camera)
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .65, ...extra })
   const stone = material('#d8cdb7'), ivory = material('#efe5d1'), gold = material('#b18b46', { metalness: .72, roughness: .3 }), dark = material('#352e28')
   const mesh = (geometry, mat, x, y, z, parent = scene) => { const o = new THREE.Mesh(geometry, mat); o.position.set(x,y,z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o }
@@ -108,7 +105,7 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
   } else if(room === 'gallery') {
     scene.background=new THREE.Color('#ded9cf');scene.fog=new THREE.Fog('#ded9cf',35,110)
     camera.far=140;camera.updateProjectionMatrix()
-    museum=buildGalleryMuseum(scene,{textures,targets,eating,isDisposed:()=>disposed,invalidate:()=>{dirty=true}});museum.setRoom(0)
+    museum=buildGalleryMuseum(scene,{textures,targets,isDisposed:()=>disposed,invalidate:()=>{dirty=true}});museum.setRoom(0)
   } else {
     scene.background=new THREE.Color('#655f49');scene.fog=new THREE.Fog('#655f49',22,48)
     shack=buildMysteryShack(scene,{textures,targets,onOpen:onMotionOpen,onProject:onMotionProject,onAdd:onMotionAdd})
@@ -116,12 +113,12 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
   }
   if(room!=='lobby') {
     const portal=createReturnPortal({variant:room==='gallery'?0:2,textures,color:room==='gallery'?'#e1d5ff':'#fff0bf',onExit})
-    portal.position.set(0,0,room==='gallery'?10.5:13)
+    portal.position.set(0,0,room==='gallery'?12.6:13)
     scene.add(portal);targets.push(portal)
   }
   function resetCamera() {
     if(room==='lobby'){const distance=Math.max(14,20/(2*Math.tan(THREE.MathUtils.degToRad(24))*camera.aspect));camera.position.set(0,3.6,distance);camera.lookAt(0,3.15,0)}
-    else {camera.position.set(0,room==='gallery'?2.65:2.8,room==='gallery'?8:8);yaw=0;pitch=0;camera.lookAt(0,camera.position.y,-8)}
+    else {camera.position.set(0,room==='gallery'?2.65:2.8,room==='gallery'?6.5:8);yaw=0;pitch=0;camera.lookAt(0,camera.position.y,-8)}
   }
   function resize(){dirty=true;const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();if(!travel&&(room!=='gallery'||!sized))resetCamera();sized=true}
   const observer=new window.ResizeObserver(resize);observer.observe(host);resize()
@@ -178,14 +175,14 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
       const speed=(room==='gallery'?(keys.has('Shift')?13:8):4.5)/Math.max(1,Math.hypot(forward,side))
       const nx=camera.position.x+(-Math.sin(yaw)*forward+Math.cos(yaw)*side)*dt*speed
       const nz=camera.position.z+(-Math.cos(yaw)*forward-Math.sin(yaw)*side)*dt*speed
-      if(room==='gallery'){const next=constrainGalleryMove(camera.position,nx,nz);camera.position.x=next.x;camera.position.z=next.z;const current=Math.max(0,Math.min(3,Math.floor((12-camera.position.z)/24)));if(current!==activeGalleryRoom){activeGalleryRoom=current;museum?.setRoom(current);onGalleryRoom?.(current)}}
+      if(room==='gallery'){const next=constrainGalleryMove(camera.position,nx,nz);camera.position.x=next.x;camera.position.z=next.z;const current=facedWall(yaw);if(current!==activeGalleryRoom){activeGalleryRoom=current;museum?.setRoom(current);onGalleryRoom?.(current)}}
       else {const next=shack?.constrain(nx,nz);camera.position.x=next?.x??THREE.MathUtils.clamp(nx,-roomWidth/2+1,roomWidth/2-1);camera.position.z=next?.z??THREE.MathUtils.clamp(nz,-6.5,11)}
       camera.lookAt(camera.position.x-Math.sin(yaw)*10,camera.position.y+Math.tan(pitch)*10,camera.position.z-Math.cos(yaw)*10)
     }
-    eating?.update(dt)
+    museum?.update?.(reduced?0:dt)
     renderer.render(scene,camera);dirty=false
   }
   renderer.render(scene,camera);frame=requestAnimationFrame(tick);onReady()
   function disposeScene(s){const geometries=new Set(),materials=new Set();s.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>materials.add(m))});geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())}
-  return { motionView(view){if(room!=='motion')return;const poses={counter:[1,2.8,3,.2],gifts:[-3.7,2.3,5.5,Math.PI/2],reverse:[0,2.8,6,Math.PI]};const pose=poses[view]||poses.counter;camera.position.set(...pose.slice(0,3));yaw=pose[3];pitch=0;canvas.focus()}, setMotionWorks(works){shack?.setWorks(works)}, galleryRoom(index){if(room!=='gallery')return;camera.position.set(0,2.65,8-index*24);yaw=0;pitch=0;canvas.focus()}, galleryStep(direction){yaw+=direction==='left'?.45:direction==='right'?-.45:0;if(direction==='forward'||direction==='back'){const d=direction==='forward'?1:-1;for(let step=0;step<6;step++){const next=constrainGalleryMove(camera.position,camera.position.x-Math.sin(yaw)*d*.5,camera.position.z-Math.cos(yaw)*d*.5);camera.position.x=next.x;camera.position.z=next.z}}}, setDecorEditing(value){decorEditor?.setEnabled(value)}, resetDecor(){decorEditor?.reset()}, moveDecorDepth(amount){decorEditor?.nudgeDepth(amount)}, openDoor, enter, view(index){yaw=index===3?Math.PI/2:0;pitch=0;camera.position.set(index===3?-3:[-4.5,0,4.5][index],3.6,index===3?1:-3);canvas.focus()}, dispose(){eating?.dispose();decorEditor?.dispose();disposed=true;window.cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',clear);scene.traverse(o=>{if(o.isLight&&o.shadow)o.shadow.dispose()});disposeScene(scene);textures.forEach(t=>t.dispose());renderer.dispose();canvas.remove()} }
+  return { motionView(view){if(room!=='motion')return;const poses={counter:[1,2.8,3,.2],gifts:[-3.7,2.3,5.5,Math.PI/2],reverse:[0,2.8,6,Math.PI]};const pose=poses[view]||poses.counter;camera.position.set(...pose.slice(0,3));yaw=pose[3];pitch=0;canvas.focus()}, setMotionWorks(works){shack?.setWorks(works)}, galleryRoom(index){if(room!=='gallery')return;const view=wallView(index);camera.position.set(view.x,2.65,view.z);yaw=view.yaw;pitch=0;canvas.focus()}, galleryStep(direction){yaw+=direction==='left'?.45:direction==='right'?-.45:0;if(direction==='forward'||direction==='back'){const d=direction==='forward'?1:-1;for(let step=0;step<6;step++){const next=constrainGalleryMove(camera.position,camera.position.x-Math.sin(yaw)*d*.5,camera.position.z-Math.cos(yaw)*d*.5);camera.position.x=next.x;camera.position.z=next.z}}}, setDecorEditing(value){decorEditor?.setEnabled(value)}, resetDecor(){decorEditor?.reset()}, moveDecorDepth(amount){decorEditor?.nudgeDepth(amount)}, openDoor, enter, view(index){yaw=index===3?Math.PI/2:0;pitch=0;camera.position.set(index===3?-3:[-4.5,0,4.5][index],3.6,index===3?1:-3);canvas.focus()}, dispose(){decorEditor?.dispose();disposed=true;window.cancelAnimationFrame(frame);observer.disconnect();window.removeEventListener('keydown',keydown);window.removeEventListener('keyup',keyup);window.removeEventListener('blur',clear);canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('pointerup',up);canvas.removeEventListener('pointercancel',clear);scene.traverse(o=>{if(o.isLight&&o.shadow)o.shadow.dispose()});disposeScene(scene);textures.forEach(t=>t.dispose());renderer.dispose();canvas.remove()} }
 }

@@ -1,0 +1,103 @@
+SOFTWARE ENGINEERING  /  DUAL-STUDY PLACEMENT
+Akbope
+Bakytkeldy
+Frontend / Full-stack / Design
+Astana, Kazakhstan | bopebaqytkeldy@gmail.com | +7 777 696 03 09
+Portfolio   /   GitHub: aqinaq   /   LinkedIn
+01
+PROFILE
+Senior-year Software Engineering student at Astana IT University focused on frontend and full-stack
+development and design. Build independent web products from interface design through API
+development, data storage and automated testing. Interested in contributing to a development team
+and strengthening engineering skills through practical work.
+Availability: work schedule to be agreed with the company and university.
+02
+EDUCATION
+Astana IT University | BSc in Software Engineering
+03
+TECHNICAL SKILLS
+Languages & frontend: JavaScript, TypeScript, Go, React, responsive interfaces, Vite.
+Backend & data: Express, API development, PostgreSQL, SQLite, browser storage.
+Engineering & design: Git, automated testing, CI checks, PWA/offline functionality, UX/UI.
+Additional: Three.js, Leaflet, PDF.js, AI integration, bilingual interfaces.
+04
+EXPERIENCE
+Qajet Taxi | Visual Designer | Remote
+Alem.ai Foundation | Industrial Practice | 8 Jun - 4 Jul 2026
+Studied Go, computer networking and peer-to-peer systems in a peer-learning summer programme.
+05
+CORE SOFTWARE PROJECTS | 2026
+Focus10 | Independent full-stack product | View project
+Built a React, Express and PostgreSQL task and time tracker with guest workspaces, account
+conversion, weekly reports and CSV export.
+Prevented overlapping timers with PostgreSQL locking and a unique index; implemented authentication
+and session handling. Project includes 127 automated tests.
+Agylshyn | Independent learning platform | View project
+Built bilingual English practice with answer checking, progressive hints, mistake review, spaced
+repetition, a teacher view and offline access.
+Developed a structured content pipeline covering 13 books and 21,562 questions, with automated
+checks for data integrity and answer matching.
+AKBOPE BAKYTKELDY  /  DEVELOPMENT & DESIGN
+01 / 03
+
+
+Ideas into working products.
+AKBOPE BAKYTKELDY  /  PROJECTS, TRAINING & TEAM EXPERIENCE
+06
+SOFTWARE PROJECTS | 2026
+Mountain | Independent product, currently testing | View project
+Built a private reader with multi-format import, contextual Kazakh translation, vocabulary review, reading
+progress and SQLite full-text search.
+Implemented chapter sanitization and one-time device linking; tested account races, reused link codes
+and schema migration.
+HackAlem AI | Team aigaalac | September 2026 | View project
+Led development of a submitted Kazakh-language city simulator for the Astana Innovations challenge:
+budget allocation across five policy choices, district scores, 3D feedback and optional AI explanations.
+Submission score: 87/100.
+Akanki | Independent study app | View project
+Built flashcards, four-rating spaced review, quizzes and file imports; used JavaScript, localStorage and
+PDF.js for browser-side PDF extraction.
+AIELTS | AI-assisted prototype | View project
+Developed bilingual speaking and writing practice with speech input, structured AI feedback and study
+modes. Scores are practice estimates.
+JORYQ Travel | Portfolio demo | View project
+Built a React/TypeScript travel interface with six tour pages, Leaflet maps, two-tour comparison and
+PNG postcard export. Booking flows are demonstrations.
+DOS Optics | Independent concept | View project
+Designed and built a multilingual frontend prototype with a 3D catalog, filtering, cart states, salon
+directory and appointment flow. Not a commissioned client project.
+AKBOPE BAKYTKELDY  /  DEVELOPMENT & DESIGN
+02 / 03
+
+
+Design, build. Keep learning.
+AKBOPE BAKYTKELDY  /  PROJECTS, TRAINING & TEAM EXPERIENCE
+07
+MORE PROJECTS | 2026
+MammaMia! Studio | Fictional studio demo | View project
+Built a React/TypeScript bilingual site with service pages, pricing logic, validated enquiry forms and SVG
+motion. No live booking backend.
+BAGYT Academy | Fictional academy demo | View project
+Built React/TypeScript course discovery with filters, programme comparison, a rule-based finder and
+accessible dialogs. Consultation forms are demonstrations.
+Sozdoku & Tesokeu | Independent projects
+Sozdoku: bilingual vocabulary puzzle in development. Tesokeu: one-word-at-a-time focus reader with a
+personal bookshelf and adjustable reading pace.
+Interactive 3D portfolio | Personal website | View project
+Built a React/Three.js portfolio with interactive rooms, project case studies, a graphic-design gallery,
+camera transitions and keyboard controls.
+08
+TRAINING & LANGUAGES
+Cisco Networking Academy: CCNA: Introduction to Networks (Nov 2026); IT Essentials (Feb 2026); Linux
+Essentials (Oct 2025).
+AWS Academy badges: Cloud Developing; Cloud Foundations.
+Huawei courses: AI Basics: Overview of AI; Search and AI (Apr 2025).
+Languages: Kazakh - native; Russian - fluent; English - B2 (self-assessed).
+09
+LEADERSHIP & CAMPUS INVOLVEMENT
+Academic group representative for 23 classmates (2024-present); mentor to 20+ first-year students
+(2025-2026). Science and Innovation Affairs Committee member (Oct 2025-present); coordinated a guest
+speaker, venue and event promotion. Student Association copywriter (Dec 2024-May 2025). Volunteer at
+ICPC Northern Eurasia Final, Red Fest and Astana Finance Days.
+AKBOPE BAKYTKELDY  /  DEVELOPMENT & DESIGN
+03 / 03

@@ -21,9 +21,9 @@ test('both languages, dynamic game messages and user text', () => {
   assert.equal(format('Істі өшіру: {0}', ['My note {1}'], 'en'), 'Remove task: My note {1}')
   assert.equal(t('My private note', 'kk'), 'My private note')
 })
-test('all nine Kazakh case studies retain translated content and screen evidence', () => {
-  assert.equal(projects.length, 9)
-  assert.equal(Object.keys(projectCopyKK).length, 9)
+test('all twelve Kazakh case studies retain translated content and screen evidence', () => {
+  assert.equal(projects.length, 12)
+  assert.equal(Object.keys(projectCopyKK).length, 12)
   for (const p of projects) {
     for (const key of ['description','overview','problem','audience','role','responsibility','strategy','technical','validation','outcome','result','accessibility','next','status','category','typeLabel']) assert.match(p[key], /[А-Яа-яӘәҒғҚқҢңӨөҰұҮүҺһІі]/u, `${p.slug}.${key}`)
     assert.ok(p.screens.length)

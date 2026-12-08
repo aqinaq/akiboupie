@@ -1,12 +1,16 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { language } from './i18n.js'
+import { language, localHref } from './i18n.js'
 import { graphicWorks, motionWorks } from './collections.js'
 import { motionStore } from './motionLibrary.js'
 import './portfolio.css'
 import './motionArchive.css'
-import { galleryGroups } from './galleryLayout.js'
+import { galleryCategory, galleryGroups } from './galleryLayout.js'
+const posterOrder = galleryGroups.flatMap(group => group.works)
+const posterCaption = work => language === 'en' ? work.description : work.descriptionKk || work.description
+const posterSeries = work => galleryGroups.find(group => group.id === galleryCategory(work))?.title
 const MotionArchive = lazy(() => import('./MotionArchive.jsx'))
 const Meadow = lazy(() => import('./Meadow.jsx'))
+const MotionRoom = lazy(() => import('./MotionRoom.jsx'))
 const copy = (kk,en) => language === 'en' ? en : kk
 const rooms = ['lobby','gallery','world','motion']
 function readRoom(){const value=new URLSearchParams(location.search).get('room');return rooms.includes(value)?value:location.hash?'world':'lobby'}
@@ -34,7 +38,7 @@ export default function Portfolio(){
   useEffect(()=>{callbacks.current={enter,onMotionOpen:openMotion,onMotionProject:id=>openMotion('all',id),onMotionAdd:type=>openMotion(type,null,true),onExit:()=>navigate('lobby'),onSelect:index=>{setSelected(graphicWorks[index]);lastFocus.current=document.activeElement}}})
   useEffect(()=>{const handler=()=>{openedDoor.current=null;setMotionNotice(false);setRoom(readRoom());setMoving(false);setList(false);setSelected(null)};window.addEventListener('popstate',handler);return()=>window.removeEventListener('popstate',handler)},[])
   useEffect(()=>{
-    if(room==='world')return
+    if(room==='world'||room==='motion')return
     let cancelled=false;setReady(false);setError(false)
     const refreshGifts=()=>motionStore('read').then(items=>{if(!cancelled)scene.current?.setMotionWorks([...motionWorks,...items])}).catch(()=>{if(!cancelled)scene.current?.setMotionWorks(motionWorks)})
     if(room==='motion')window.addEventListener('motion-library-changed',refreshGifts)
@@ -43,9 +47,10 @@ export default function Portfolio(){
   },[room])
   useEffect(()=>{if(selected)detail.current?.showModal()},[selected])
   useEffect(()=>{document.title=`Akbope — ${room==='lobby'?'Three creative worlds':room==='gallery'?'Graphic design':room==='world'?'Vibe coding':'Visual / Motion'}`},[room])
+  function stepPoster(step){setSelected(current=>{if(!current)return current;const i=posterOrder.findIndex(w=>w.id===current.id);return posterOrder[(i+step+posterOrder.length)%posterOrder.length]})}
   function closeDetail(){detail.current.close();setSelected(null);lastFocus.current?.focus()}
   return <div className={`portfolio-experience room-${room}`} data-gallery-room={room==='gallery'?galleryGroups[galleryRoom].id:undefined}>
-    {room==='world'?<><Suspense fallback={<div className="portal-loading">{copy('Әлем жүктеліп жатыр…','Loading the world…')}</div>}><Meadow onExit={()=>navigate('lobby')} /></Suspense><button className="world-return" onClick={()=>navigate('lobby')}>← {copy('Үш есікке','Three doors')}</button></>:<>
+    {room==='motion'?<Suspense fallback={<div className="portal-loading">{copy('Жүктелуде…','Loading…')}</div>}><MotionRoom onExit={()=>navigate('lobby')} /></Suspense>:room==='world'?<><Suspense fallback={<div className="portal-loading">{copy('Әлем жүктеліп жатыр…','Loading the world…')}</div>}><Meadow onExit={()=>navigate('lobby')} /></Suspense><button className="world-return" onClick={()=>navigate('lobby')}>← {copy('Үш есікке','Three doors')}</button></>:<>
       <div className="portfolio-canvas" ref={host} />
       {room==='lobby'&&<div className="portfolio-vignette" />}
       {room==='lobby'?<>
@@ -55,6 +60,11 @@ export default function Portfolio(){
             <button title="Бастапқы орындар" aria-label="Бастапқы орындар" onClick={()=>scene.current?.resetDecor()}>↺</button>
         </div>}
 
+        <p className={`lobby-caption ${error?'is-fallback':''}`}>
+          <span className="lobby-caption-mark" aria-hidden="true">i</span>
+          <span>{error?copy('3D бұл құрылғыда ашылмады — барлық жұмыс қарапайым нұсқада.','3D did not load on this device — all the work is in the simple version.'):copy('Үш есік — жұмыстың үш түрі: графикалық дизайн, код және моушн. Есікті басыңыз, кіру үшін тағы басыңыз.','Three doors, three kinds of work: graphic design, coding and motion. Click a door, then click again to walk in.')}</span>
+          <a href={localHref('/work')}>{copy('Қарапайым нұсқа','Simple version')} →</a>
+        </p>
         <nav className={`door-access ${error ? 'door-access-fallback' : ''}`} aria-label="Бөлімдер">
           {['Graphic design','Vibe coding','Visual / Motion'].map((title,i)=><button key={title} aria-label={title} disabled={!ready||moving} onClick={()=>enter(i)}>{title}</button>)}
         </nav>
@@ -66,16 +76,17 @@ export default function Portfolio(){
         {room==='motion'&&<nav className="motion-destinations" aria-label={copy('Архив','Archive')}><button onClick={()=>openMotion('video')}>▷ {copy('Видеолар','Films')}</button><button onClick={()=>openMotion('code')}>{'{ }'} {copy('Код','Code')}</button><button onClick={()=>openMotion('text')}>≡ {copy('Жазбалар','Notes')}</button></nav>}
         {room==='motion'&&!list&&<nav className="shop-viewpoints" aria-label={copy('Дүкен ракурстары','Shop viewpoints')}>{[['counter','Касса','Counter'],['gifts','Жобалар сөресі','Project gifts'],['reverse','Екінші жақ','Other side']].map(([view,kk,en])=><button key={view} disabled={!ready||error} onClick={()=>scene.current?.motionView(view)}>{copy(kk,en)}</button>)}</nav>}
         {room==='motion'&&(list||error)&&<Suspense fallback={<div className="scene-status">{copy('Архив ашылуда…','Opening archive…')}</div>}><MotionArchive initial={motionFilter} projectId={motionProject} startEditing={motionAdd} onClose={()=>{setList(false);if(error)setError(false)}}/></Suspense>}
-        {room==='gallery'&&(list||error)&&<section className="collection-panel" aria-label="Collection">
-          <><p>{copy('Постерлер мен графикалық жұмыстар. Толық көру үшін жұмысты таңдаңыз.','Posters and graphic designs. Select a work to view it in full.')}</p>{graphicWorks.map(w=><button className="collection-item" key={w.id} onClick={()=>{lastFocus.current=document.activeElement;setSelected(w)}}>{w.src&&<img className="collection-thumbnail" src={w.src} alt="" loading="lazy" decoding="async"/>}<span>{w.id}</span><strong>{w.title}</strong><small>{w.src?w.year:copy('Жақында','Coming soon')}</small></button>)}</>
+        {room==='gallery'&&(list||error)&&<section className="collection-panel poster-index" aria-label={copy('Постерлер','Posters')}>
+          <p>{copy(`${graphicWorks.length} постер, төрт серия. Толық көру үшін постерді басыңыз.`,`${graphicWorks.length} posters in four series. Select one to see it in full.`)}</p>
+          {galleryGroups.map((g,gi)=><section key={g.id} className="poster-series"><header><small>0{gi+1}</small><h3>{g.title}</h3>{ready&&!error&&<button onClick={()=>{scene.current?.galleryRoom(gi);setList(false)}}>{copy('Қабырғаны көрсету','Show wall')} →</button>}</header><p>{copy(g.about.kk,g.about.en)}</p><div className="poster-grid">{g.works.map(w=><button key={w.id} onClick={()=>{lastFocus.current=document.activeElement;setSelected(w)}}><img src={w.thumb||w.src} alt="" loading="lazy" decoding="async"/><span>{w.title}</span></button>)}</div></section>)}
         </section>}
       </>}
       {!ready&&<div className="scene-status" role="status">{copy('Кеңістік дайындалып жатыр…','Preparing the space…')}</div>}
-      {error&&<div className="scene-status" role="status">{copy('3D қолжетімсіз. Бөлімдерді төмендегі батырмалармен аша аласыз.','3D is unavailable. Use the buttons to explore the collections.')}</div>}
+      {error&&room!=='lobby'&&<div className="scene-status" role="status">{copy('3D қолжетімсіз. Бөлімдерді төмендегі батырмалармен аша аласыз.','3D is unavailable. Use the buttons to explore the collections.')}</div>}
       {moving&&<span className="portfolio-sr-only" role="status">{copy('Кіру…','Entering…')}</span>}
     </>}
 
     {motionNotice&&<div className="motion-notice" role="status" aria-live="polite">{copy('Бұл бөлім әлі жасалып жатыр.','This section is still in progress.')}</div>}
-    <dialog ref={detail} className="portfolio-dialog artwork-dialog" onCancel={()=>setSelected(null)} onClose={()=>lastFocus.current?.focus()}>{selected&&<><button className="art-close" onClick={closeDetail} aria-label="Close">×</button><p>GRAPHIC DESIGN / {selected.id}</p><h2>{selected.title}</h2>{selected.src?<img src={selected.src} alt={selected.title}/>:<div className="empty-art">{copy('Бұл рама сіздің жұмысыңызды күтеді.','This frame is waiting for your work.')}</div>}<p>{selected.description}</p><small>{selected.year||selected.subtitle}</small></>}</dialog>
+    <dialog ref={detail} className="portfolio-dialog artwork-dialog" onCancel={()=>setSelected(null)} onClose={()=>lastFocus.current?.focus()} onKeyDown={e=>{if(e.key==='ArrowRight')stepPoster(1);if(e.key==='ArrowLeft')stepPoster(-1)}}>{selected&&<><button className="art-close" onClick={closeDetail} aria-label={copy('Жабу','Close')}>×</button><p>{posterSeries(selected)} / {selected.id}</p><h2>{selected.title}</h2>{selected.src?<img src={selected.src} alt={selected.title}/>:<div className="empty-art">{copy('Бұл рама сіздің жұмысыңызды күтеді.','This frame is waiting for your work.')}</div>}<p>{posterCaption(selected)}</p><nav className="art-steps" aria-label={copy('Постерлер','Posters')}><button onClick={()=>stepPoster(-1)}>← {copy('Алдыңғы','Previous')}</button><small>{posterOrder.findIndex(w=>w.id===selected.id)+1} / {posterOrder.length}</small><button onClick={()=>stepPoster(1)}>{copy('Келесі','Next')} →</button></nav></>}</dialog>
   </div>
 }

@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Уақытың бар ма</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --page:#101010; --btn:#1d1d1d; --btn-text:#f2ece1; --line:#2c2c2c; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --page:#e9e4da; --btn:#ffffff; --btn-text:#141414; --line:#d4cec3; } }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--page); }
+  body { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:16px; font-family:system-ui, sans-serif; }
+  canvas { width:min(100%, calc(100vh - 110px)); aspect-ratio:1/1; height:auto; display:block; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button { font:inherit; font-size:14px; letter-spacing:.02em; padding:10px 18px; border-radius:999px; border:1px solid var(--line); background:var(--btn); color:var(--btn-text); cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<div class="bar">
+  <button id="replay">Қайта бастау</button>
+  <button id="rec">Видео жазу (WebM)</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+const { Engine, Bodies, Body, Composite } = Matter;
+
+// Идея: сағат беті — әріптер мен тіл ұштарын қоршаған дөңес қабықша (convex hull).
+// Әріптер құлағанда беті кішірейеді, сыртқы түс басып алады;
+// тіл ұшы қабықшаны созып ашады, өтіп кеткен соң ол қайта жабылады.
+
+const S = 1080, C = { x: S / 2, y: S / 2 };
+const COL = { outer: '#E63A22', face: '#FBF4E4', ink: '#141414' };
+const LETTERS = ['у','а','қ','ы','т','ы','ң','б','а','р','м','а'];
+const FONT = '500 60px "JetBrains Mono", ui-monospace, monospace';
+const LET_R = 482;                 // әріп центрінің радиусы
+const BOX = { w: 44, h: 62 };      // әріптің физикалық қорабы
+const APEX = 62;                   // әріптің сыртқы бұрышы (қабықшаның шыңы)
+
+const T = {
+  open: 1.0,          // беті ашылады
+  tickEnd: 2.2,       // қалыпты сағат
+  spinUp: [2.2, 3.2], // тілдер үдейді
+  drop: 3.4,          // әріптер құлай бастайды
+  end: 17,
+};
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+let engine, world, hands, letters, t, dropOrder, dropIdx;
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+const easeOutBack = x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+const openK = () => easeOutCubic(clamp(t / T.open, 0, 1));
+
+// ---- тілдер: кинематикалық статикалық денелер ----
+function makeHand(len, w) {
+  const b = Bodies.rectangle(C.x, C.y - len / 2, w, len, { isStatic: true, friction: 0.6, frictionStatic: 0.9 });
+  return { b, len, w, angle: 0 };
+}
+
+function placeHand(h, ang, first) {
+  const pa = h.b.angle, pp = { x: h.b.position.x, y: h.b.position.y };
+  Body.setAngle(h.b, ang);
+  const d = h.len / 2;
+  const p = { x: C.x + Math.sin(ang) * d, y: C.y - Math.cos(ang) * d };
+  Body.setPosition(h.b, p);
+  // үстіндегі әріпті ілестіріп әкетуі үшін жылдамдықты береміз
+  h.b.velocity.x = first ? 0 : p.x - pp.x;
+  h.b.velocity.y = first ? 0 : p.y - pp.y;
+  h.b.angularVelocity = first ? 0 : ang - pa;
+  h.angle = ang;
+}
+
+function handTip(h) {
+  const L = h.len * openK();
+  return { x: C.x + Math.sin(h.angle) * L, y: C.y - Math.cos(h.angle) * L };
+}
+
+function reset() {
+  engine = Engine.create({ enableSleeping: false });
+  engine.gravity.y = 1.6;
+  engine.positionIterations = 8;
+  engine.velocityIterations = 6;
+  world = engine.world;
+
+  // квадрат шекарасы
+  const th = 200, opt = { isStatic: true, friction: 0.5 };
+  Composite.add(world, [
+    Bodies.rectangle(S / 2, S + th / 2, S + 2 * th, th, opt),
+    Bodies.rectangle(S / 2, -th / 2, S + 2 * th, th, opt),
+    Bodies.rectangle(-th / 2, S / 2, th, S + 2 * th, opt),
+    Bodies.rectangle(S + th / 2, S / 2, th, S + 2 * th, opt),
+  ]);
+
+  hands = {
+    long:  makeHand(S * 0.485, 10),
+    short: makeHand(S * 0.37, 10),
+  };
+  hands.long.base = 0;
+  hands.short.base = Math.PI * 2 * (8.2 / 12);
+  for (const k in hands) { placeHand(hands[k], hands[k].base, true); Composite.add(world, hands[k].b); }
+
+  ctx.font = FONT;
+  letters = LETTERS.map((ch, i) => {
+    const a = i / 12 * Math.PI * 2;
+    const m = ctx.measureText(ch);
+    return { ch, i, a, yOff: (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, body: null };
+  });
+
+  // әріптер ретсіз құлайды, бірақ төменгілері ертерек
+  dropOrder = letters.map(L => L.i)
+    .sort((a, b) => (Math.cos(letters[a].a) - Math.cos(letters[b].a)) + (Math.random() - 0.5) * 1.2);
+  dropIdx = 0;
+  t = 0;
+}
+
+// әрі бастапқы, әрі физикадағы күйі: центр мен бұрыш
+function letterPose(L) {
+  if (L.body) return { x: L.body.position.x, y: L.body.position.y, ang: L.body.angle };
+  const r = LET_R * openK();
+  return { x: C.x + Math.sin(L.a) * r, y: C.y - Math.cos(L.a) * r, ang: L.a };
+}
+
+function dropLetter(L) {
+  const p = letterPose(L);
+  const b = Bodies.rectangle(p.x, p.y, BOX.w, BOX.h, {
+    angle: p.ang, chamfer: { radius: 6 }, density: 0.004, friction: 0.6, frictionStatic: 1,
+    restitution: 0.08, frictionAir: 0.006,
+  });
+  Body.setVelocity(b, { x: -Math.sin(L.a) * 2, y: Math.cos(L.a) * 1.5 - 1 });
+  Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.08);
+  Composite.add(world, b);
+  L.body = b;
+}
+
+function omega(steady, burst) {
+  const up = smooth(T.spinUp[0], T.spinUp[1], t);
+  const settle = smooth(T.spinUp[1] + 0.6, T.spinUp[1] + 2.5, t);
+  return up * (burst * (1 - settle) + steady * settle);
+}
+
+function step(dt) {
+  t += dt;
+  if (t < T.tickEnd) {
+    const s = Math.floor(t), f = t - s;
+    const tick = f < 0.14 ? easeOutBack(f / 0.14) : 1;
+    placeHand(hands.long, hands.long.base + (s + tick) / 60 * Math.PI * 2 * 5);
+    placeHand(hands.short, hands.short.base);
+  } else {
+    placeHand(hands.long, hands.long.angle + omega(1.9, 9) * dt);
+    placeHand(hands.short, hands.short.angle + omega(0.75, 3.5) * dt);
+  }
+
+  while (dropIdx < dropOrder.length && t >= T.drop + dropIdx * 0.09) {
+    dropLetter(letters[dropOrder[dropIdx++]]);
+  }
+
+  Engine.update(engine, dt * 1000);
+  if (t >= T.end) reset();
+}
+
+// ---- дөңес қабықша (Andrew's monotone chain) ----
+function hull(pts) {
+  pts.sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = [], up = [];
+  for (const p of pts) {
+    while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+    lo.push(p);
+  }
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();
+    up.push(p);
+  }
+  up.pop(); lo.pop();
+  return lo.concat(up);
+}
+
+function hullPoints() {
+  const k = openK();
+  const pts = [{ x: C.x, y: C.y }];
+  for (const L of letters) {
+    const p = letterPose(L);
+    const sx = Math.sin(p.ang), sy = -Math.cos(p.ang);   // әріптің «жоғары» бағыты
+    const tx = Math.cos(p.ang), ty = Math.sin(p.ang);    // көлденең бағыты
+    const hw = BOX.w / 2 * k, hh = BOX.h / 2 * k;
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      pts.push({ x: p.x + tx * hw * u + sx * hh * -v, y: p.y + ty * hw * u + sy * hh * -v });
+    }
+    pts.push({ x: p.x + sx * APEX * k, y: p.y + sy * APEX * k });
+  }
+  pts.push(handTip(hands.long), handTip(hands.short));
+  return hull(pts);
+}
+
+function drawArrow(h) {
+  const tip = handTip(h);
+  const ux = Math.sin(h.angle), uy = -Math.cos(h.angle);
+  const head = 24, half = 9;
+  const bx = tip.x - ux * head, by = tip.y - uy * head;
+  ctx.strokeStyle = ctx.fillStyle = COL.ink;
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(bx + ux * 4, by + uy * 4); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tip.x, tip.y);
+  ctx.lineTo(bx - uy * half, by + ux * half);
+  ctx.lineTo(bx + uy * half, by - ux * half);
+  ctx.closePath(); ctx.fill();
+}
+
+function draw() {
+  ctx.fillStyle = COL.outer;
+  ctx.fillRect(0, 0, S, S);
+  if (openK() < 0.002) return;
+
+  const H = hullPoints();
+  ctx.fillStyle = COL.face;
+  ctx.beginPath();
+  H.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.closePath();
+  ctx.fill();
+
+  // әріптер
+  ctx.font = FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = COL.ink;
+  for (const L of letters) {
+    const k = clamp((t - 0.25 - L.i * 0.04) / 0.45, 0, 1);
+    if (k <= 0) continue;
+    const p = letterPose(L);
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.ang);
+    const s = L.body ? 1 : easeOutBack(k);
+    ctx.scale(s, s);
+    ctx.fillText(L.ch, 0, L.yOff);
+    ctx.restore();
+  }
+
+  // тілдер
+  drawArrow(hands.short);
+  drawArrow(hands.long);
+  ctx.fillStyle = COL.outer;
+  ctx.beginPath(); ctx.arc(C.x, C.y, 8, 0, Math.PI * 2); ctx.fill();
+
+  // соңы: бәрін сыртқы түс жабады, цикл қайта ашылады
+  const endK = smooth(T.end - 1.2, T.end, t);
+  if (endK > 0) {
+    ctx.fillStyle = COL.outer;
+    ctx.globalAlpha = endK;
+    ctx.fillRect(0, 0, S, S);
+    ctx.globalAlpha = 1;
+  }
+}
+
+const STEP = 1 / 120;
+let last = 0, acc = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000 || 0);
+  last = now;
+  acc += dt;
+  let n = 0;
+  while (acc >= STEP && n++ < 6) { step(STEP); acc -= STEP; }
+  if (n > 6) acc = 0;
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// жазу
+const recBtn = document.getElementById('rec');
+let recorder = null;
+recBtn.onclick = () => {
+  if (recorder) return;
+  const types = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  const mime = types.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  if (!mime) { recBtn.textContent = 'Бұл браузерде жазу жоқ'; return; }
+  const chunks = [];
+  recorder = new MediaRecorder(cv.captureStream(60), { mimeType: mime, videoBitsPerSecond: 16e6 });
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+    a.download = 'uakytyn-bar-ma.webm';
+    a.click();
+    recorder = null; recBtn.disabled = false; recBtn.textContent = 'Видео жазу (WebM)';
+  };
+  reset(); acc = 0;
+  recorder.start();
+  recBtn.disabled = true; recBtn.textContent = 'Жазылып жатыр…';
+  setTimeout(() => recorder && recorder.stop(), T.end * 1000 - 50);
+};
+document.getElementById('replay').onclick = () => { if (!recorder) { reset(); acc = 0; } };
+
+(document.fonts ? document.fonts.load(FONT, 'уақытыңбарма') : Promise.resolve())
+  .catch(() => {})
+  .then(() => { reset(); requestAnimationFrame(t0 => { last = t0; requestAnimationFrame(frame); }); });
+</script>
+</body>
+</html>

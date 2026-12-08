@@ -1,12 +1,10 @@
 # Visual / Motion archive
 
-The Mystery Shack television opens Videos; the journal opens Code. The top navigation opens Videos, Code or Notes without navigating the 3D room. Videos have native playback and fullscreen controls. Code is displayed as plain text (never executed), with a Copy button.
+The Mystery Shack television opens Videos; the crystal specimen opens Code. The top navigation opens Videos, Code or Notes without navigating the 3D room. Videos have native playback and fullscreen controls. Code is displayed as plain text (never executed), with a Copy button.
 
 ## Included work
 
-The three MP4s and matching HTML files in `public/motion copy/` are registered in `src/collections.js`: **6words2learn**, **Harley Quinn**, and **Mug Ad**. Videos appear in Videos; HTML source appears in Code with an **Open animation** link to run the original page in a separate tab. All six entries also appear as project gifts.
-
-Descriptions are intentionally blank. Add your text later in the corresponding `motionWorks` records in `src/collections.js`. Notes can be added separately when ready.
+Six works live in this folder (each a video plus its HTML source) and are registered in `src/collections.js` as `motionPosts`: **Harley Quinn**, **Уақытың бар ма**, **All of the Lights**, **Mug Ad**, **Transitions Lab** and **6words2learn**, plus the live **Glitch Type Machine**. Captions and tags are edited in `collections.js`; feed order is `motionFeedOrder`. A post can also carry a `process` write-up, shown as "How it was made" in the feed and on `/work`.
 
 ## Add and preview from the page
 
@@ -49,6 +47,8 @@ Existing `image` and `file` records using `src` remain supported in All. Use uni
 
 ## Projects as physical gifts
 
-The SOUVENIRS cabinet now displays each published project and each local draft as an individual selectable gift. Video records use red mystery boxes; code records use green books; notes use glass specimens. Name tags show the project title. Clicking a gift opens that exact record. Clicking an empty slot opens the add form. The MORE GIFTS sign cycles groups of 12 when there are more projects. Adding or deleting a draft refreshes the shelf immediately. The Counter / Project gifts / Other side buttons switch viewing positions on desktop and mobile.
+The SOUVENIRS cabinet now displays each published project and each local draft as an individual selectable gift. Video records use red mystery boxes; code records use green gift boxes; notes use glass specimens. Name tags show the project title. Clicking a gift opens that exact record. Clicking an empty slot opens the add form. The MORE GIFTS sign cycles groups of 12 when there are more projects. Adding or deleting a draft refreshes the shelf immediately. The Counter / Project gifts / Other side buttons switch viewing positions on desktop and mobile.
 
 The scene follows the supplied gift-shop references: pale horizontal boards, dark timber outlines, cash counter, ice chest, horned trophy, souvenir cabinet, eye rug, diving helmet, map bin, footprint, vending machine, and the opposite employees door.
+
+Projects open in a souvenir display panel, with gift-shaped selectors and no journal/book styling. The journal on the table is decorative.

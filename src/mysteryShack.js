@@ -136,11 +136,11 @@ export function buildMysteryShack(scene, { textures, targets = [], onOpen = () =
   box(2.7,.17,1.5,-4.5,1.15,.2,wood[2]);for(const x of [-5.55,-3.45])for(const z of [-.3,.7])box(.14,1.1,.14,x,.55,z)
   const journal=box(.85,.16,1.05,-4.8,1.34,.2,red);journal.rotation.y=-.2
   const cover=sign('✋ 3',-4.8,1.43,.2,.65,.8,'#7e3730','#c5a15d');cover.rotation.x=-Math.PI/2;cover.rotation.z=-.2
-  cylinder(.38,.44,.13,-3.65,1.3,.2,brass);ball(.35,-3.65,1.65,.2,jarMat);const crystal=mesh(new THREE.OctahedronGeometry(.22),mat('#91a5a0',{emissive:'#506d63',emissiveIntensity:.3}),-3.65,1.65,.2)
+  cylinder(.38,.44,.13,-3.65,1.3,.2,brass);const specimen=ball(.35,-3.65,1.65,.2,jarMat);const crystal=mesh(new THREE.OctahedronGeometry(.22),mat('#91a5a0',{emissive:'#506d63',emissiveIntensity:.3}),-3.65,1.65,.2)
   sign('DO NOT TOUCH',-4.5,.88,1,.95,.25,'#d0ba89','#843e30',-.03)
-  // A vintage screening station and the field journal are real archive entrances.
+  // The specimen and vintage television open their matching project shelves.
   function entrance(object, type){object.userData.action='motion-archive';object.userData.activate=()=>onOpen(type);targets.push(object)}
-  entrance(journal,'code');entrance(cover,'code')
+  entrance(specimen,'code');entrance(crystal,'code')
   const television=new THREE.Group();television.position.set(4.8,0,-2.6);root.add(television)
   box(3.1,.17,1.3,0,.9,0,wood[2],television)
   for(const x of [-1.3,1.3])box(.15,.9,.9,x,.45,0,beam,television)
@@ -207,7 +207,8 @@ export function buildMysteryShack(scene, { textures, targets = [], onOpen = () =
         box(.86,.83,.65,0,.45,0,red,gift);box(.9,.11,.69,0,.9,0,beam,gift)
         sign(work?'▷':'?',0,.46,.35,.58,.55,'#a4483c','#efcd8c',-.03,gift)
       }else if(kind==='code'){
-        box(.75,.94,.58,0,.51,0,mat('#59786c'),gift);box(.12,.94,.62,-.32,.51,0,brass,gift)
+        box(.82,.78,.65,0,.43,0,mat('#59786c'),gift);box(.9,.12,.73,0,.88,0,beam,gift)
+        box(.12,.78,.67,0,.43,0,brass,gift)
         sign(work?'{ }':'?',0,.52,.32,.5,.6,'#59786c','#ebd4a2',0,gift)
       }else{
         cylinder(.3,.34,.13,0,.08,0,brass,gift)
