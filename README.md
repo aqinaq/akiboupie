@@ -44,13 +44,15 @@ The meadow includes: large colorful flower beds, butterflies, grass, distant tre
 
 ## Selected work
 
-The journal includes nine projects. Three working products have detailed engineering evidence:
+The journal includes twelve projects. Three working products have detailed engineering evidence:
 
 1. **Focus10** - full-stack productivity product with a guest workspace, PostgreSQL integrity constraints, RFC 4180 export and 127 automated tests.
 2. **Agylshyn** - bilingual learning system covering 13 books, 937 units or test sections and 21,562 tracked questions.
 3. **Mountain** - private multi-format reader with contextual Kazakh translation, vocabulary review, full-text search and device linking.
 
-The journal includes Akanki, JORYQ Travel, MammaMia! Studio and BAGYT Academy, with screenshots, live links and case studies matching the updated PDFs. Travel demos and fictional businesses are labelled explicitly.
+**KXTrude** is a commercial project: the live four-language website for an Astana extrusion-die engineering company, plus an internal CRM for the team, built during an internship.
+
+The journal includes Tesokeu, 99 есім, Akanki, JORYQ Travel, MammaMia! Studio and BAGYT Academy, with screenshots, live links and case studies matching the updated PDFs. Travel demos and fictional businesses are labelled explicitly.
 
 DOS Optics is clearly labelled as an independent concept and AIELTS as an experimental responsible-AI product.
 

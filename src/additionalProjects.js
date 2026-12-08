@@ -267,5 +267,218 @@ export default [
         "note": "A Kazakh/Russian course-discovery concept for learners comparing language and creative programmes."
       }
     ]
+  },
+  {
+    "slug": "kxtrude",
+    "category": "Engineering · Commercial website",
+    "typeLabel": "Commercial project",
+    "visual": "optics",
+    "problem": "Highly technical extrusion-die services, research and a simulation platform need to be understandable to manufacturers and partners across several languages.",
+    "audience": "Manufacturers of plastic film, sheet and pipe, research partners and international clients evaluating KXTrude’s engineering services.",
+    "constraints": [
+      "Only the company’s original photography, videos, research figures and brand palette could be used; no synthetic engineering imagery.",
+      "Four languages, including Simplified Chinese, had to share one content source.",
+      "Long video galleries needed to stay fast and respect reduced-motion preferences."
+    ],
+    "journey": [
+      "Understand the offer",
+      "Explore services",
+      "Review case studies",
+      "Watch the platform demo",
+      "Discuss a project"
+    ],
+    "metrics": [
+      "4 languages",
+      "16 localized pages",
+      "15 images · 15 videos"
+    ],
+    "accessibility": "Content is readable without JavaScript. A persistent motion toggle and the system reduced-motion setting pause autoplay loops; the language menu supports keyboard navigation.",
+    "next": "Complete visual QA on mobile and confirm end-to-end contact-form delivery with the team.",
+    "name": "KXTrude",
+    "year": "2026",
+    "url": "https://kxtrude.com/",
+    "preview": "/evidence/kxtrude.png",
+    "alt": "KXTrude extrusion die design and simulation website",
+    "role": "Internship · Web design",
+    "responsibility": "Internship · Web design",
+    "status": "Internship · Live commercial website for an Astana engineering company.",
+    "description": "The live website for KXTrude, an Astana engineering company that designs and simulates polymer extrusion dies, plus an internal CRM for the team, built during my internship.",
+    "overview": "The live website for KXTrude, an Astana engineering company that designs and simulates polymer extrusion dies, plus an internal CRM for the team, built during my internship.",
+    "strategy": "Lead with clear service language, then support it with case studies, research, a platform demo and partners. One structured content source generates every language and page.",
+    "decisions": [
+      {
+        "title": "Clarity before depth",
+        "body": "The homepage moves from introduction to services, case studies, platform demo, resources and contact; full expertise sits behind disclosures."
+      },
+      {
+        "title": "One source, four languages",
+        "body": "A Python build generates English, Chinese, Russian and Kazakh pages with canonical and alternate-language links from shared content."
+      },
+      {
+        "title": "Media that stays light",
+        "body": "Video loops load only when visible and motion is enabled; a Cloudflare Worker adds byte-range streaming for seeking."
+      },
+      {
+        "title": "A CRM for the team",
+        "body": "An internal CRM replaces a shared spreadsheet for tracking companies, engineering opportunities and follow-ups, with a Supabase-backed team workspace and CSV import."
+      }
+    ],
+    "capabilities": [
+      "HTML, CSS & JavaScript",
+      "Python static build",
+      "EN · ZH · RU · KK",
+      "Cloudflare Workers",
+      "Video gallery",
+      "Contact form",
+      "Internal CRM · React & Supabase"
+    ],
+    "technical": "Website: HTML / CSS / JavaScript / Python generator / Cloudflare Workers. CRM: React / Vite / Supabase PostgreSQL & Auth / Cloudflare Pages",
+    "validation": "Structure, locale, navigation and media-search checks run against the generated site. Business outcomes have not been measured.",
+    "outcome": "A live four-language company website with services, case studies, research highlights, a 30-item media gallery and a project enquiry form, plus an internal CRM in daily use for the team.",
+    "result": "A live four-language company website with services, case studies, research highlights, a 30-item media gallery and a project enquiry form, plus an internal CRM in daily use for the team.",
+    "screens": [
+      {
+        "src": "/evidence/kxtrude.png",
+        "alt": "KXTrude website homepage",
+        "label": "01 / Homepage",
+        "note": "Engineering services and the die-design platform introduced in one clear opening."
+      }
+    ]
+  },
+  {
+    "slug": "tesokeu",
+    "category": "Reading · Focus tool",
+    "typeLabel": "Working product",
+    "visual": "focus",
+    "problem": "Long texts are easy to abandon when attention drifts and there is no calm way to keep pace and position.",
+    "audience": "Readers who want a focused, one-word-at-a-time reading mode for books, articles and pasted text.",
+    "constraints": [
+      "The product does not claim to increase reading speed.",
+      "Books and progress stay in the browser unless the reader opts in to device sync.",
+      "The import server extracts text without keeping uploaded files."
+    ],
+    "journey": [
+      "Add a read",
+      "Choose a pace",
+      "Read word by word",
+      "Bookmark",
+      "Review insights"
+    ],
+    "metrics": [
+      "100–900 WPM",
+      "PDF · EPUB · TXT · links",
+      "Opt-in device sync"
+    ],
+    "accessibility": "Keyboard shortcuts control playback, skipping and speed. Themes, word size and punctuation pauses let readers tune comfort.",
+    "next": "Test it as an optional focus mode inside Mountain, including 200% zoom and reduced motion.",
+    "name": "Tesokeu",
+    "year": "2026",
+    "url": "https://tesokeu.vercel.app/",
+    "preview": "/evidence/tesokeu.png",
+    "alt": "Tesokeu focus reader homepage",
+    "role": "Product design and full-stack development",
+    "responsibility": "Product design and full-stack development",
+    "status": "Independent project · Live product",
+    "description": "A calm focus reader that shows one word at a time, with a personal bookshelf, adjustable pace, bookmarks and reading insights.",
+    "overview": "A calm focus reader that shows one word at a time, with a personal bookshelf, adjustable pace, bookmarks and reading insights.",
+    "strategy": "Separate reading, the bookshelf and insights so each page has one job. Progress saves automatically, so a reader always returns to the exact word.",
+    "decisions": [
+      {
+        "title": "Pace, not speed claims",
+        "body": "Readers choose a comfortable 100–900 WPM pace; the product never promises faster reading."
+      },
+      {
+        "title": "Private by default",
+        "body": "Books, bookmarks and activity live in local storage; optional sync uses a single-use pairing code that expires in 10 minutes."
+      }
+    ],
+    "capabilities": [
+      "JavaScript",
+      "Python server",
+      "PDF & EPUB import",
+      "Article extraction",
+      "Device sync",
+      "Automated tests"
+    ],
+    "technical": "JavaScript / Python / PDF & EPUB extraction / Upstash Redis sync / localStorage",
+    "validation": "Import, sync and reader regression tests cover the core flows. Reading outcomes have not been measured.",
+    "outcome": "A live reader with a bookshelf, file and article import, bookmarks, a seven-day activity chart, a weekly goal and JSON backup.",
+    "result": "A live reader with a bookshelf, file and article import, bookmarks, a seven-day activity chart, a weekly goal and JSON backup.",
+    "screens": [
+      {
+        "src": "/evidence/tesokeu.png",
+        "alt": "Tesokeu homepage with focus-mode preview",
+        "label": "01 / Product overview",
+        "note": "One word, one place, your pace — reader, bookshelf and insights each have one clear job."
+      }
+    ]
+  },
+  {
+    "slug": "99-esim",
+    "category": "Faith · Daily practice PWA",
+    "typeLabel": "Working product",
+    "visual": "agylshyn",
+    "problem": "Learning the 99 names of Allah, their meanings and recommended dhikr usually means switching between a book, a counter and memory.",
+    "audience": "Kazakh-speaking Muslims who want to learn the names and keep a daily dhikr habit on their phone.",
+    "constraints": [
+      "Content is sourced from a single published Kazakh book and cited.",
+      "All personal data stays on the phone.",
+      "It must work offline and install to the home screen."
+    ],
+    "journey": [
+      "Find a name",
+      "Read its meaning",
+      "Start a counter",
+      "Build a daily plan",
+      "Memorize"
+    ],
+    "metrics": [
+      "99 names",
+      "Offline PWA",
+      "Data stays on device"
+    ],
+    "accessibility": "Light and dark themes, Latin transliteration beside Arabic script, and large tap targets for the full-screen tasbih counter.",
+    "next": "Gather feedback from daily users on the plan, reminders and memorization modes.",
+    "name": "99 есім",
+    "year": "2026",
+    "url": "https://aqinaq.github.io/99-esim/",
+    "preview": "/evidence/99-esim.png",
+    "alt": "99 есім app listing the names of Allah",
+    "role": "Product design, content engineering and frontend development",
+    "responsibility": "Product design, content engineering and frontend development",
+    "status": "Independent project · Live PWA",
+    "description": "A Kazakh-language PWA for the 99 names of Allah: Arabic script, meanings and virtues, dhikr counters and a daily habit tracker.",
+    "overview": "A Kazakh-language PWA for the 99 names of Allah: Arabic script, meanings and virtues, dhikr counters and a daily habit tracker.",
+    "strategy": "Turn a printed book into structured data, then connect reading, counting and memorizing in one calm daily loop.",
+    "decisions": [
+      {
+        "title": "From book to data",
+        "body": "Python tools turn transcribed book pages into structured data with Arabic script, counts and categories."
+      },
+      {
+        "title": "A habit, not a list",
+        "body": "Counters match the book’s recommended numbers, with a daily plan, calendar reminders, a monthly activity calendar and achievements."
+      }
+    ],
+    "capabilities": [
+      "Vanilla JavaScript",
+      "PWA & offline",
+      "Python data tools",
+      "Hijri calendar",
+      "Flashcards & tests",
+      "Share as image"
+    ],
+    "technical": "Vanilla JavaScript / Service worker / Web manifest / Python content pipeline",
+    "validation": "Content is traced to the source book page by page. Usage outcomes have not been measured.",
+    "outcome": "A live installable app with search, favourites, dhikr collections, full-screen tasbih, flashcards, name of the day, notes and backup.",
+    "result": "A live installable app with search, favourites, dhikr collections, full-screen tasbih, flashcards, name of the day, notes and backup.",
+    "screens": [
+      {
+        "src": "/evidence/99-esim.png",
+        "alt": "99 есім names list with name of the day",
+        "label": "01 / Names and daily practice",
+        "note": "Search, name of the day and the full list of 99 names with Arabic script and meaning."
+      }
+    ]
   }
 ]

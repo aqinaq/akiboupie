@@ -8,6 +8,8 @@ export const profile = {
   education: t("Astana IT University · Senior year"),
   location: t("Astana, Kazakhstan"),
   availability: t("Available for selected freelance and junior product opportunities"),
+  // Public contact email. Leave empty to hide the email link everywhere.
+  email: '',
   telegram: 'https://t.me/meuseuk',
   linkedin: 'https://www.linkedin.com/in/akbope-bakytkeldy-b8a1332aa/',
   github: 'https://github.com/aqinaq',
@@ -185,7 +187,7 @@ const evidence = {
   }
 }
 
-const projectOrder = ['focus10', 'agylshyn', 'mountain', 'akanki', 'joryq', 'mammamia', 'bagyt', 'dos-optics', 'aielts']
+const projectOrder = ['focus10', 'agylshyn', 'mountain', 'kxtrude', 'akanki', 'tesokeu', '99-esim', 'joryq', 'mammamia', 'bagyt', 'dos-optics', 'aielts']
 
 export const projects = projectOrder.map(slug => {
   const project = [...projectCatalog, ...additionalProjects].find(item => item.slug === slug)
@@ -194,8 +196,7 @@ export const projects = projectOrder.map(slug => {
 })
 
 export const experiments = [
-  { name: 'OFF//RECORD', label: 'Fictional · Editorial design experiment', url: 'https://qedqed.netlify.app/', description: 'A fictional independent culture magazine exploring editorial typography, art direction and responsive storytelling.' },
-  { name: 'Tesokeu', label: 'Reading-interface experiment', url: 'https://tesokeu.vercel.app/', description: 'A calm focus reader with a personal bookshelf, adjustable one-word-at-a-time pacing, bookmarks and reading insights.' }
+  { name: 'OFF//RECORD', label: 'Fictional · Editorial design experiment', url: 'https://qedqed.netlify.app/', description: 'A fictional independent culture magazine exploring editorial typography, art direction and responsive storytelling.' }
 ]
 
 export const capabilities = [
