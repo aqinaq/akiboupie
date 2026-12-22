@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { language, localHref } from './i18n.js'
+import { profile } from './projects.js'
 import { graphicWorks, motionWorks } from './collections.js'
 import { motionStore } from './motionLibrary.js'
 import './portfolio.css'
@@ -17,11 +18,11 @@ function readRoom(){const value=new URLSearchParams(location.search).get('room')
 
 export default function Portfolio(){
   const [room,setRoom]=useState(readRoom),[ready,setReady]=useState(false),[error,setError]=useState(false),[moving,setMoving]=useState(false),[list,setList]=useState(false),[selected,setSelected]=useState(null),[motionNotice,setMotionNotice]=useState(false)
-  const [galleryRoom,setGalleryRoom]=useState(0)
+  const [galleryRoom,setGalleryRoom]=useState(0),[posterOpen,setPosterOpen]=useState(false)
   const [motionFilter,setMotionFilter]=useState('all')
   const [motionProject,setMotionProject]=useState(null),[motionAdd,setMotionAdd]=useState(false)
   function openMotion(type='all',id=null,add=false){setMotionFilter(type);setMotionProject(id);setMotionAdd(add);setList(true)}
-  const host=useRef(null),scene=useRef(null),callbacks=useRef({}),detail=useRef(null),lastFocus=useRef(null),openedDoor=useRef(null)
+  const host=useRef(null),posterDialog=useRef(null),scene=useRef(null),callbacks=useRef({}),detail=useRef(null),lastFocus=useRef(null),openedDoor=useRef(null)
   function navigate(next){openedDoor.current=null;if(next!=='motion')setMotionNotice(false);const url=new URL(location.href);url.searchParams.set('room',next);url.hash='';window.history.pushState({},'',url);setRoom(next);setMoving(false);setList(false);setSelected(null)}
   function enter(index){
     if(moving)return
@@ -35,17 +36,18 @@ export default function Portfolio(){
   }
   function start(index){setMotionNotice(false);setMoving(true);const next=['gallery','world','motion'][index];if(error||!scene.current){navigate(next);return}scene.current.enter(index,()=>navigate(next))}
   useEffect(()=>{if(!motionNotice)return;const timer=window.setTimeout(()=>setMotionNotice(false),5000);return()=>window.clearTimeout(timer)},[motionNotice])
-  useEffect(()=>{callbacks.current={enter,onMotionOpen:openMotion,onMotionProject:id=>openMotion('all',id),onMotionAdd:type=>openMotion(type,null,true),onExit:()=>navigate('lobby'),onSelect:index=>{setSelected(graphicWorks[index]);lastFocus.current=document.activeElement}}})
+  useEffect(()=>{callbacks.current={enter,onMotionOpen:openMotion,onMotionProject:id=>openMotion('all',id),onMotionAdd:type=>openMotion(type,null,true),onExit:()=>navigate('lobby'),onPoster:()=>{lastFocus.current=document.activeElement;setPosterOpen(true)},onSelect:index=>{setSelected(graphicWorks[index]);lastFocus.current=document.activeElement}}})
   useEffect(()=>{const handler=()=>{openedDoor.current=null;setMotionNotice(false);setRoom(readRoom());setMoving(false);setList(false);setSelected(null)};window.addEventListener('popstate',handler);return()=>window.removeEventListener('popstate',handler)},[])
   useEffect(()=>{
     if(room==='world'||room==='motion')return
     let cancelled=false;setReady(false);setError(false)
     const refreshGifts=()=>motionStore('read').then(items=>{if(!cancelled)scene.current?.setMotionWorks([...motionWorks,...items])}).catch(()=>{if(!cancelled)scene.current?.setMotionWorks(motionWorks)})
     if(room==='motion')window.addEventListener('motion-library-changed',refreshGifts)
-    import('./portfolioScene.js').then(({createPortfolioScene})=>{if(cancelled)return;scene.current=createPortfolioScene(host.current,{room,onMotionProject:id=>callbacks.current.onMotionProject(id),onMotionAdd:type=>callbacks.current.onMotionAdd(type),onMotionOpen:type=>callbacks.current.onMotionOpen(type),onGalleryRoom:setGalleryRoom,onExit:()=>callbacks.current.onExit(),onReady:()=>{setReady(true);if(room==='motion')queueMicrotask(refreshGifts)},onError:()=>{setError(true);setReady(true)},onSelect:index=>room==='lobby'?callbacks.current.enter(index):callbacks.current.onSelect(index)})}).catch(()=>{if(!cancelled){setError(true);setReady(true)}})
+    import('./portfolioScene.js').then(({createPortfolioScene})=>{if(cancelled)return;scene.current=createPortfolioScene(host.current,{room,onMotionProject:id=>callbacks.current.onMotionProject(id),onMotionAdd:type=>callbacks.current.onMotionAdd(type),onMotionOpen:type=>callbacks.current.onMotionOpen(type),onGalleryRoom:setGalleryRoom,onExit:()=>callbacks.current.onExit(),onPoster:()=>callbacks.current.onPoster(),onReady:()=>{setReady(true);if(room==='motion')queueMicrotask(refreshGifts)},onError:()=>{setError(true);setReady(true)},onSelect:index=>room==='lobby'?callbacks.current.enter(index):callbacks.current.onSelect(index)})}).catch(()=>{if(!cancelled){setError(true);setReady(true)}})
     return()=>{cancelled=true;window.removeEventListener('motion-library-changed',refreshGifts);scene.current?.dispose();scene.current=null}
   },[room])
   useEffect(()=>{if(selected)detail.current?.showModal()},[selected])
+  useEffect(()=>{if(posterOpen)posterDialog.current?.showModal()},[posterOpen])
   useEffect(()=>{document.title=`Akbope — ${room==='lobby'?'Three creative worlds':room==='gallery'?'Graphic design':room==='world'?'Vibe coding':'Visual / Motion'}`},[room])
   function stepPoster(step){setSelected(current=>{if(!current)return current;const i=posterOrder.findIndex(w=>w.id===current.id);return posterOrder[(i+step+posterOrder.length)%posterOrder.length]})}
   function closeDetail(){detail.current.close();setSelected(null);lastFocus.current?.focus()}
@@ -54,6 +56,8 @@ export default function Portfolio(){
       <div className="portfolio-canvas" ref={host} />
       {room==='lobby'&&<div className="portfolio-vignette" />}
       {room==='lobby'?<>
+        <a className="lobby-cv" href={profile.cv} download><b aria-hidden="true">↓</b>{copy('Түйіндемені жүктеу','Download CV')}</a>
+        <a className="lobby-simple" href={localHref('/work')}><b aria-hidden="true">≡</b>{copy('Қарапайым нұсқа','Simple version')}</a>
         {!error&&<div className="decor-toolbar" aria-label="Декорды орналастыру">
             <button title="Таңдалған затты алыстату" aria-label="Таңдалған затты алыстату" onClick={()=>scene.current?.moveDecorDepth(-.2)}>↗</button>
             <button title="Таңдалған затты жақындату" aria-label="Таңдалған затты жақындату" onClick={()=>scene.current?.moveDecorDepth(.2)}>↙</button>
@@ -67,7 +71,16 @@ export default function Portfolio(){
         </p>}
         <nav className={`door-access ${error ? 'door-access-fallback' : ''}`} aria-label="Бөлімдер">
           {['Graphic design','Vibe coding','Visual / Motion'].map((title,i)=><button key={title} aria-label={title} disabled={!ready||moving} onClick={()=>enter(i)}>{title}</button>)}
+          <button onClick={()=>{lastFocus.current=document.activeElement;setPosterOpen(true)}}>{copy('Ақбөпе туралы постер','Akbope’s poster')}</button>
         </nav>
+        {posterOpen&&<dialog ref={posterDialog} className="floor-poster-view" aria-label={copy('Ақбөпе туралы постер','Akbope’s poster')} onClose={()=>{setPosterOpen(false);lastFocus.current?.focus()}} onClick={e=>{if(e.target===posterDialog.current)posterDialog.current.close()}}>
+          <button className="floor-poster-close" onClick={()=>posterDialog.current.close()} aria-label={copy('Жабу','Close')}>×</button>
+          <img src="/decor/akbope-poster.webp" width="1600" height="1067" alt={copy('Ақбөпе: өнім дизайнері және full-stack әзірлеуші, Астана. Астана IT университеті, қазақ және ағылшын тілдері.','Akbope: product designer and full-stack developer, Astana. Astana IT University, speaks Kazakh and English.')} />
+          <nav className="floor-poster-links">
+            <a href={profile.telegram} target="_blank" rel="noreferrer">Telegram ↗</a>
+            <a href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+          </nav>
+        </dialog>}
       </>:<>
         <button className="room-back-icon" aria-label={copy('Кіреберіске','Entrance hall')} onClick={()=>navigate('lobby')}><span aria-hidden="true">←</span>{room==='gallery'&&<span className="museum-control-label">{copy('Шығу','Exit')}</span>}</button>
         <button className="room-collection-icon" aria-label={list?copy('Жабу','Close'):copy('Жұмыстарды қарау','Browse collection')} aria-expanded={list} onClick={()=>setList(!list)}>{room==='gallery'?<><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.4">{list?<path d="m6 6 12 12M18 6 6 18"/>:<><rect x="4" y="4" width="11" height="14" rx="1"/><path d="M9 21h11V7M7 14l2-3 3 4"/></>}</svg><span className="museum-control-label">{list?copy('Жабу','Close'):copy('Постерлер','Posters')}</span></>:list?'×':'▦'}</button>

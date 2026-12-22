@@ -12,7 +12,7 @@ import { addDoorPoster } from './doorPoster.js'
 import { createDecorEditor } from './decorEditor.js'
 import { createPortalAura } from './portalAura.js'
 
-export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, onError, onExit, onGalleryRoom, onMotionOpen, onMotionProject, onMotionAdd }) {
+export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, onError, onExit, onGalleryRoom, onMotionOpen, onMotionProject, onMotionAdd, onPoster }) {
   let renderer
   try { renderer = new THREE.WebGLRenderer({ antialias: true }) } catch { onError(); return { dispose() {}, openDoor() {}, enter() {}, view() {} } }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
@@ -55,6 +55,9 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
     for(const x of [-6,0,6])box(3.6,.3,.6,x,-.08,-.02,floorMat)
     const decor = buildLobbyDecor(scene,{textures,onTextureReady:()=>{dirty=true},isDisposed:()=>disposed})
     doors.push(...buildDoors(scene,textures)); targets.push(...doors.map(d=>d.group))
+    // Tapping the poster on the floor opens it flat and full size in the page.
+    const floorPoster = decor.getObjectByName('akbope-floor-poster')
+    if(floorPoster){floorPoster.userData.action=true;floorPoster.userData.activate=()=>{if(!travel)onPoster?.()};targets.push(floorPoster)}
     addDoorLettering(doors[0],textures)
     const doorPoster = addDoorPoster(doors[2].hinge,{textures,onTextureReady:()=>{dirty=true},isDisposed:()=>disposed})
     const doorNote = addMessyDoorNote(doors[2].hinge,textures)
