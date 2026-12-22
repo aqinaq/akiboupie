@@ -162,7 +162,7 @@ def first_page(c):
          M + 88, contact_y, color=WHITE)
     link(c, "GITHUB", "https://github.com/aqinaq", M + 171, contact_y,
          color=WHITE)
-    link(c, "TELEGRAM", "https://t.me/meuseuk", M + 245, contact_y,
+    link(c, "TELEGRAM", "https://t.me/akiboupie", M + 245, contact_y,
          color=WHITE)
 
     y = section(c, "PROFILE", H - 220)
@@ -361,7 +361,7 @@ def fifth_page(c):
     caps(c, "CONTACT", M + 15, 87, color=YELLOW, size=5.8)
     paragraph(c, "Open to thoughtful product design, frontend and full-stack collaborations.", M + 15, 80, 305, size=8.2, leading=11, color=WHITE)
     link(c, "PORTFOLIO  /", "https://akiboupie.vercel.app/", W - M - 137, 69, color=YELLOW)
-    link(c, "TELEGRAM  /", "https://t.me/meuseuk", W - M - 69, 69, color=YELLOW)
+    link(c, "TELEGRAM  /", "https://t.me/akiboupie", W - M - 69, 69, color=YELLOW)
 
     footer(c, 5)
     c.showPage()

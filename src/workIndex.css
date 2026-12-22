@@ -59,26 +59,10 @@
 .work-contact h2 { margin: 0 0 8px; font: 400 32px/1.1 Georgia, serif; }
 .work-contact > p:not(.work-links) { color: var(--muted); font-size: 14px; }
 
-.work-viewer { max-width: min(1000px, 94vw); max-height: 94svh; padding: 0; border: 0; border-radius: 10px; background: #fff9f2; color: #493c48; display: grid; grid-template-columns: auto minmax(220px, 300px); overflow: hidden; }
-.work-viewer:not([open]) { display: none; }
-.work-viewer::backdrop { background: #2a1f28cc; backdrop-filter: blur(6px); }
-.work-viewer img { display: block; max-width: 100%; max-height: 90svh; object-fit: contain; background: #eee3e8; }
-.work-viewer-text { padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; }
-.work-viewer-text small { font-size: 11px; letter-spacing: .06em; color: #806879; }
-.work-viewer-text h3 { margin: 0; font: 400 26px/1.15 Georgia, serif; }
-.work-viewer-text p { margin: 0; font-size: 14px; line-height: 1.6; }
-.work-viewer-text nav { display: flex; gap: 8px; margin-top: auto; }
-.work-viewer-text button { flex: 1; padding: 10px; border: 1px solid #c99eaf; border-radius: 6px; background: none; color: inherit; cursor: pointer; }
-.work-viewer-text button:hover { background: #ead2df; }
-.work-viewer-close { position: absolute; top: 8px; right: 12px; border: 0; background: none; font-size: 28px; color: #493c48; cursor: pointer; }
-
 @media (max-width: 760px) {
   .work-series, .work-motion.is-featured { grid-template-columns: 1fr; }
   .work-posters { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .work-section > header { flex-wrap: wrap; }
-  .work-viewer { grid-template-columns: 1fr; overflow: auto; }
-  .work-viewer img { max-height: 62svh; margin: auto; }
-  .work-viewer-text { padding: 18px; }
 }
 
 /* Avenir Next has no Kazakh letters (ә ғ қ ң ө ұ ү і), so they fell back to another face. Plain Montserrat covers them with standard Cyrillic shapes (Alternates turns т into m, д into g). */

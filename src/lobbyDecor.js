@@ -56,6 +56,16 @@ export function buildLobbyDecor(scene, { textures, onTextureReady, isDisposed = 
   wallPoster('turquoise-lace-poster',decorAssets['turquoise-lace'],-6.7,8.45,1.7,1.7*490/735,-.012,true)
   wallPoster('kazakh-ornament-poster',decorAssets['kazakh-ornament'],-4.7,8.45,1.7,1.7*486/736,.014,true)
 
+  // Akbope's own poster, dropped on the floor under its own warm spot so it is the first thing you notice.
+  {
+    const w=6.8,h=w*1200/1800,sheet=new THREE.Group();sheet.name='akbope-floor-poster';sheet.position.set(.2,0,4.05);sheet.rotation.y=.05;root.add(sheet)
+    const material=paperMaterial();loadPrint(decorAssets['akbope-poster'],material)
+    const geo=new THREE.PlaneGeometry(w,h,32,20),pos=geo.attributes.position
+    for(let i=0;i<pos.count;i++){const px=pos.getX(i),py=pos.getY(i);pos.setZ(i,Math.pow(Math.abs(px)/(w/2),8)*.07+Math.pow(Math.max(0,py/(h/2)),10)*.09)}
+    geo.computeVertexNormals();const print=mesh(geo,material,sheet);print.rotation.x=-Math.PI/2;print.position.y=-.03;print.castShadow=false
+    const spot=new THREE.SpotLight('#ffe2bd',220,18,.42,.55,1.7);spot.position.set(0,9,3);spot.target.position.set(0,0,0);sheet.add(spot,spot.target)
+  }
+
   // Only show these new prints once their original image files are available.
   wallPoster('demon-days-poster',decorAssets['demon-days'],-11,7.65,1.05,1.4,-.02,true)
   wallPoster('yellow-manga-poster',decorAssets['yellow-manga'],.2,8.35,1.75,1.75*285/679,.025,true)

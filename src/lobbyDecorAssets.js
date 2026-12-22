@@ -1,5 +1,6 @@
 // Local originals supplied by the owner; kept separate from the 3D geometry.
 export const decorAssets = {
+  'akbope-poster': '/decor/akbope-poster.webp',
   'kazakhstan-swag': '/decor/kazakhstan-swag.png',
   'turquoise-lace': '/decor/turquoise-lace.png',
   'kazakh-ornament': '/decor/kazakh-ornament.png',

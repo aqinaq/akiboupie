@@ -60,11 +60,11 @@ export default function Portfolio(){
             <button title="Бастапқы орындар" aria-label="Бастапқы орындар" onClick={()=>scene.current?.resetDecor()}>↺</button>
         </div>}
 
-        <p className={`lobby-caption ${error?'is-fallback':''}`}>
+        {error&&<p className="lobby-caption is-fallback">
           <span className="lobby-caption-mark" aria-hidden="true">i</span>
-          <span>{error?copy('3D бұл құрылғыда ашылмады — барлық жұмыс қарапайым нұсқада.','3D did not load on this device — all the work is in the simple version.'):copy('Үш есік — жұмыстың үш түрі: графикалық дизайн, код және моушн. Есікті басыңыз, кіру үшін тағы басыңыз.','Three doors, three kinds of work: graphic design, coding and motion. Click a door, then click again to walk in.')}</span>
-          <a href={localHref('/work')}>{copy('Қарапайым нұсқа','Simple version')} →</a>
-        </p>
+          <span>{error?copy('3D бұл құрылғыда ашылмады — барлық жұмыс бір бетте бар.','3D did not load on this device. All the work is also on one page.'):copy('Үш есік — жұмыстың үш түрі: графикалық дизайн, код және моушн. Есікті басыңыз, кіру үшін тағы басыңыз.','Three doors, three kinds of work: graphic design, coding and motion. Click a door, then click again to walk in.')}</span>
+          <a href={localHref('/work')}>{copy('Барлық жұмыстар','All work')} →</a>
+        </p>}
         <nav className={`door-access ${error ? 'door-access-fallback' : ''}`} aria-label="Бөлімдер">
           {['Graphic design','Vibe coding','Visual / Motion'].map((title,i)=><button key={title} aria-label={title} disabled={!ready||moving} onClick={()=>enter(i)}>{title}</button>)}
         </nav>

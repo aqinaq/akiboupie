@@ -1,31 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { language, localHref } from './i18n.js'
 import { profile, projects } from './projects.js'
 import { motionPosts } from './collections.js'
 import { galleryGroups } from './galleryLayout.js'
+import PosterViewer, { posters } from './PosterViewer.jsx'
 import './workIndex.css'
 
 // A flat, fast overview of every piece: no 3D, so recruiters can scan it in a minute.
 const copy = (kk, en) => language === 'en' ? en : kk
-const posters = galleryGroups.flatMap(group => group.works.map(work => ({ ...work, series: group.title })))
 const caption = post => (post.caption && (post.caption[language] || post.caption.en)) || ''
-
-function PosterViewer({ index, onStep, onClose }) {
-  const dialog = useRef(null)
-  const work = posters[index]
-  useEffect(() => { dialog.current?.showModal() }, [])
-  return <dialog ref={dialog} className="work-viewer" onClose={onClose} onClick={e => { if (e.target === dialog.current) dialog.current.close() }}
-    onKeyDown={e => { if (e.key === 'ArrowRight') onStep(1); if (e.key === 'ArrowLeft') onStep(-1) }}>
-    <button className="work-viewer-close" onClick={() => dialog.current.close()} aria-label={copy('Жабу', 'Close')}>×</button>
-    <img src={work.src} alt={work.title} />
-    <div className="work-viewer-text">
-      <small>{work.series} · {index + 1} / {posters.length}</small>
-      <h3>{work.title}</h3>
-      <p>{language === 'en' ? work.description : work.descriptionKk || work.description}</p>
-      <nav><button onClick={() => onStep(-1)}>← {copy('Алдыңғы', 'Previous')}</button><button onClick={() => onStep(1)}>{copy('Келесі', 'Next')} →</button></nav>
-    </div>
-  </dialog>
-}
 
 function MotionCard({ post }) {
   const process = post.process && (post.process[language] || post.process.en)
@@ -60,9 +43,9 @@ export default function WorkIndex() {
   ].filter(Boolean)
   return <main className="work-index">
     <header className="work-intro">
-      <p className="eyebrow">{copy('ҚАРАПАЙЫМ НҰСҚА · AKBOPE · АСТАНА', 'SIMPLE VERSION · AKBOPE · ASTANA')}</p>
+      <p className="eyebrow">{copy('БАРЛЫҚ ЖҰМЫСТАР · AKBOPE · АСТАНА', 'FULL ARCHIVE · AKBOPE · ASTANA')}</p>
       <h1>{copy('Барлық жұмыстар, бір бетте.', 'All the work, on one page.')}</h1>
-      <p>{copy('Мен — Ақбөпе, Астанадағы дизайнер және әзірлеуші. Бұл бет 3D сайттағы барлық жұмысты қарапайым тізім ретінде көрсетеді: суреттер, сипаттамалар және сілтемелер. Үш есікті аралағыңыз келсе, ', 'I’m Akbope, a designer and developer in Astana. This page shows everything from the 3D site as a plain list: pictures, descriptions and links. Prefer to wander? ')}<a href={localHref('/')}>{copy('3D кіреберіске оралыңыз →', 'Go back to the 3D lobby →')}</a></p>
+      <p>{copy('Мен — Ақбөпе, Астанадағы дизайнер және әзірлеуші. Бұл бетте барлық жұмыс бір тізімде: суреттер, сипаттамалар және сілтемелер. ', 'I’m Akbope, a designer and developer in Astana. This page lists every piece in one place: pictures, descriptions and links. ')}<a href={localHref('/')}>{copy('Үш есікке оралу →', 'Back to the three doors →')}</a></p>
       <div className="work-map">
         <p>{copy('3D сайтта әр есік бір бөлімге апарады:', 'In the 3D site, each door leads to one section:')}</p>
         <ol>{sections.map(s => <li key={s.id}>

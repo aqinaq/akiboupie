@@ -41,8 +41,8 @@ function Header({ theme, toggleTheme }) {
     <button className="menu-button" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>{open ? t("Close") : t("Menu")}</button>
     <nav id="navigation" className={open ? 'nav-open' : ''} aria-label={t("Main navigation")}>
       <Link href="/work" onClick={() => setOpen(false)}>{t("Work")}</Link>
-      <Link href="/?room=world#about" onClick={() => setOpen(false)}>{t("About")}</Link>
-      <Link href="/?room=world#contact" onClick={() => setOpen(false)}>{t("Contact")}</Link>
+      <Link href="/work#contact" onClick={() => setOpen(false)}>{t("About")}</Link>
+      <Link href="/work#contact" onClick={() => setOpen(false)}>{t("Contact")}</Link>
       <button className="theme-button" onClick={toggleTheme} aria-label={format("Use {0} theme", [theme === 'light' ? t('dark') : t('light')])}><i /> {theme === 'light' ? t("Night") : t("Day")}</button>
     </nav>
   </header>
@@ -57,7 +57,7 @@ function ProjectVisual({ project, compact = false }) {
 }
 
 function StoryHeader() {
-  return <header className="story-header"><Link href="/" className="story-signature">Akbope</Link><span>{t("Collected works")}</span><Link href="/work">{t("All work")}</Link><Link href="/?room=world#work">{t("← Return to the meadow")}</Link></header>
+  return <header className="story-header"><Link href="/" className="story-signature">Akbope</Link><span>{t("Collected works")}</span><Link href="/work">{t("All work")}</Link><Link href="/">{t("← Three doors")}</Link></header>
 }
 
 
