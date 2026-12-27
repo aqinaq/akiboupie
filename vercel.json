@@ -1,3 +1,7 @@
 {
+  "redirects": [
+    { "source": "/akbope-detailed-cv.pdf", "destination": "/Akbope_Bakytkeldy_CV.pdf", "permanent": false },
+    { "source": "/akbope-resume.pdf", "destination": "/Akbope_Bakytkeldy_CV.pdf", "permanent": false }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }

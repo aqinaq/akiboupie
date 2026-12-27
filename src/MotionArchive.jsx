@@ -44,9 +44,12 @@ export default function MotionArchive({initial='all',projectId=null,startEditing
   const dialog=useRef(null),file=useRef(null),urls=useRef([]),focus=useRef(null)
   useEffect(()=>{
     focus.current=document.activeElement;dialog.current.showModal()
+    const objectUrls=urls.current
     let active=true
-    motionStore('read').then(items=>{if(!active)return;const loaded=items.map(w=>{if(!w.blob)return w;const src=URL.createObjectURL(w.blob);urls.current.push(src);return {...w,src}});setLocal(loaded);if(projectId)setSelected(motionWorks.find(w=>(w.id||w.src)===projectId)||loaded.find(w=>(w.id||w.src)===projectId)||null)}).catch(()=>{if(active)setError(copy('Жергілікті сақтау қолжетімсіз.','Local storage is unavailable.'))})
-    return()=>{active=false;urls.current.forEach(url=>URL.revokeObjectURL(url));focus.current?.focus()}
+    motionStore('read').then(items=>{if(!active)return;const loaded=items.map(w=>{if(!w.blob)return w;const src=URL.createObjectURL(w.blob);objectUrls.push(src);return {...w,src}});setLocal(loaded);if(projectId)setSelected(motionWorks.find(w=>(w.id||w.src)===projectId)||loaded.find(w=>(w.id||w.src)===projectId)||null)}).catch(()=>{if(active)setError(copy('Жергілікті сақтау қолжетімсіз.','Local storage is unavailable.'))})
+    return()=>{active=false;objectUrls.forEach(url=>URL.revokeObjectURL(url));focus.current?.focus()}
+    // Opens the dialog once per mount; projectId is only the initial selection.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[])
   const works=[...motionWorks,...local],visible=works.filter(w=>filter==='all'||w.type===filter)
   async function save(e){

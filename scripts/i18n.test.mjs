@@ -19,6 +19,7 @@ test('both languages, dynamic game messages and user text', () => {
   assert.equal(t('Сәлем, I’m Akbope.', 'en'), 'Hello, I’m Akbope.')
   assert.equal(format('{0} / 6 жұп · {1} қадам', [3, 7], 'en'), '3 / 6 pairs · 7 moves')
   assert.equal(format('Істі өшіру: {0}', ['My note {1}'], 'en'), 'Remove task: My note {1}')
+  assert.equal(t('Артқа қарау · портал', 'en'), 'Look back · portal')
   assert.equal(t('My private note', 'kk'), 'My private note')
 })
 test('all fifteen Kazakh case studies retain translated content and screen evidence', () => {

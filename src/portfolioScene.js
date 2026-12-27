@@ -32,16 +32,9 @@ export function createPortfolioScene(host, { room = 'lobby', onSelect, onReady, 
   let dirty = true, decorEditor = null, activeGalleryRoom = -1, museum = null, shack = null, sized = false
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
   const material = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: .65, ...extra })
-  const stone = material('#d8cdb7'), ivory = material('#efe5d1'), gold = material('#b18b46', { metalness: .72, roughness: .3 }), dark = material('#352e28')
+  const stone = material('#d8cdb7')
   const mesh = (geometry, mat, x, y, z, parent = scene) => { const o = new THREE.Mesh(geometry, mat); o.position.set(x,y,z); o.castShadow = true; o.receiveShadow = true; parent.add(o); return o }
   const box = (w,h,d,x,y,z,mat = stone,parent = scene) => mesh(new THREE.BoxGeometry(w,h,d),mat,x,y,z,parent)
-  const sphere = (r,x,y,z,mat,parent=scene) => mesh(new THREE.SphereGeometry(r,16,12),mat,x,y,z,parent)
-  const label = (text, x,y,z,w=2,color='#6c5331',parent=scene) => {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 160
-    const ctx = c.getContext('2d'); ctx.fillStyle = color; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='36px sans-serif'; ctx.fillText(text,512,80)
-    const map = new THREE.CanvasTexture(c); map.colorSpace=THREE.SRGBColorSpace; textures.push(map)
-    return mesh(new THREE.PlaneGeometry(w,w/6.4),new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,side:THREE.DoubleSide}),x,y,z,parent)
-  }
   scene.add(new THREE.HemisphereLight(room === 'lobby' ? '#c7ced5' : '#fff6e2',room === 'lobby' ? '#292521' : '#706656',room === 'lobby' ? 1.2 : room === 'gallery' ? .85 : .65))
   const sun = new THREE.DirectionalLight(room === 'lobby' ? '#d9d4cc' : '#ffe2ae',room === 'lobby' ? 1.05 : room === 'gallery' ? .65 : .22); sun.position.set(-6,12,10); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-18,right:18,top:18,bottom:-18,far:50}); sun.shadow.normalBias=.03; scene.add(sun)
   const floorMat = material(room === 'lobby' ? '#292b2b' : '#d3c8b4',{roughness:room === 'lobby' ? .93 : .3,metalness:0})

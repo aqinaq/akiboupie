@@ -22,6 +22,8 @@ export default function Portfolio(){
   const [motionFilter,setMotionFilter]=useState('all')
   const [motionProject,setMotionProject]=useState(null),[motionAdd,setMotionAdd]=useState(false)
   function openMotion(type='all',id=null,add=false){setMotionFilter(type);setMotionProject(id);setMotionAdd(add);setList(true)}
+  const [sceneRoom,setSceneRoom]=useState(room)
+  if(sceneRoom!==room){setSceneRoom(room);setReady(false);setError(false)}
   const host=useRef(null),posterDialog=useRef(null),scene=useRef(null),callbacks=useRef({}),detail=useRef(null),lastFocus=useRef(null),openedDoor=useRef(null)
   function navigate(next){openedDoor.current=null;if(next!=='motion')setMotionNotice(false);const url=new URL(location.href);url.searchParams.set('room',next);url.hash='';window.history.pushState({},'',url);setRoom(next);setMoving(false);setList(false);setSelected(null)}
   function enter(index){
@@ -40,7 +42,7 @@ export default function Portfolio(){
   useEffect(()=>{const handler=()=>{openedDoor.current=null;setMotionNotice(false);setRoom(readRoom());setMoving(false);setList(false);setSelected(null)};window.addEventListener('popstate',handler);return()=>window.removeEventListener('popstate',handler)},[])
   useEffect(()=>{
     if(room==='world'||room==='motion')return
-    let cancelled=false;setReady(false);setError(false)
+    let cancelled=false
     const refreshGifts=()=>motionStore('read').then(items=>{if(!cancelled)scene.current?.setMotionWorks([...motionWorks,...items])}).catch(()=>{if(!cancelled)scene.current?.setMotionWorks(motionWorks)})
     if(room==='motion')window.addEventListener('motion-library-changed',refreshGifts)
     import('./portfolioScene.js').then(({createPortfolioScene})=>{if(cancelled)return;scene.current=createPortfolioScene(host.current,{room,onMotionProject:id=>callbacks.current.onMotionProject(id),onMotionAdd:type=>callbacks.current.onMotionAdd(type),onMotionOpen:type=>callbacks.current.onMotionOpen(type),onGalleryRoom:setGalleryRoom,onExit:()=>callbacks.current.onExit(),onPoster:()=>callbacks.current.onPoster(),onReady:()=>{setReady(true);if(room==='motion')queueMicrotask(refreshGifts)},onError:()=>{setError(true);setReady(true)},onSelect:index=>room==='lobby'?callbacks.current.enter(index):callbacks.current.onSelect(index)})}).catch(()=>{if(!cancelled){setError(true);setReady(true)}})

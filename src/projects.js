@@ -9,11 +9,11 @@ export const profile = {
   location: t("Astana, Kazakhstan"),
   availability: t("Available for selected freelance and junior product opportunities"),
   // Public contact email. Leave empty to hide the email link everywhere.
-  email: '',
+  email: 'bopebaqytkeldy@gmail.com',
   telegram: 'https://t.me/akiboupie',
   linkedin: 'https://www.linkedin.com/in/akbope-bakytkeldy-b8a1332aa/',
   github: 'https://github.com/aqinaq',
-  cv: '/akbope-detailed-cv.pdf'
+  cv: '/Akbope_Bakytkeldy_CV.pdf'
 }
 
 const projectCatalog = [

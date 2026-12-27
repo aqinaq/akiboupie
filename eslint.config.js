@@ -13,7 +13,8 @@ export default [
         console: 'readonly', document: 'readonly', window: 'readonly', location: 'readonly',
         URL: 'readonly', URLSearchParams: 'readonly',
         localStorage: 'readonly', matchMedia: 'readonly', addEventListener: 'readonly',
-        removeEventListener: 'readonly', requestAnimationFrame: 'readonly', PopStateEvent: 'readonly'
+        removeEventListener: 'readonly', requestAnimationFrame: 'readonly', PopStateEvent: 'readonly',
+        AbortController: 'readonly', Event: 'readonly', IntersectionObserver: 'readonly', ResizeObserver: 'readonly', cancelAnimationFrame: 'readonly', clearInterval: 'readonly', clearTimeout: 'readonly', crypto: 'readonly', fetch: 'readonly', indexedDB: 'readonly', navigator: 'readonly', performance: 'readonly', queueMicrotask: 'readonly', setInterval: 'readonly', setTimeout: 'readonly'
       },
       parserOptions: { ecmaFeatures: { jsx: true } }
     },

@@ -25,7 +25,10 @@ test('studio cottage and journal remain pickable after static geometry is merged
     const about = village.about
     assert.equal(about.targets[0].parent, scene, 'statue remains selectable after merging')
     assert.equal(about.targets[0].userData.panel, 'about')
-    assert.deepEqual(about.anchor.position.toArray(), [-8, windriseHeight(-8,-8)+4.03, -6.97])
+    // The statue stands at (-6.75, -5.5), turned to face the visitor at (0, 8); its stone sits 1.03 in front of it.
+    const facing = Math.atan2(6.75, 13.5)
+    const stone = [-6.75+Math.sin(facing)*1.03, windriseHeight(-6.75,-5.5)+4.03, -5.5+Math.cos(facing)*1.03]
+    about.anchor.position.toArray().forEach((value, i) => assert.ok(Math.abs(value-stone[i])<1e-6, `statue stone axis ${i}`))
     assert.ok(about.anchor.position.x < anchor.position.x, 'statue frames the studio on the left')
     const view = new THREE.Vector3(0,3.2,8)
     const statueRay = new THREE.Raycaster(view, about.anchor.position.clone().sub(view).normalize())

@@ -85,7 +85,7 @@ export default function WorkIndex() {
     <section id="experience" className="work-section">
       <header><span>04</span><h2>{copy('Тәжірибе', 'Experience')}</h2></header>
       <article className="work-experience">
-        <small>{copy('2026 жылғы желтоқсан – қазір · Студенттік жоба', 'December 2026 – present · Student project')}</small>
+        <small>{copy('2026 жылғы желтоқсан – қазір · Frontend әзірлеуші, тағылымдама', 'December 2026 – present · Frontend developer intern')}</small>
         <h3>{copy('Қазақстанның Ұлттық экономикалық зерттеулер бюросы (NBER) × Astana IT University', 'National Bureau of Economic Research of Kazakhstan (NBER) × Astana IT University')}</h3>
         <p>{copy('Экономикалық аналитика платформасының frontend және дизайн жүйесі. Бірнеше студенттік топқа ортақ компоненттерді, түстер мен қаріп ережелерін және презентация үлгісін жасадым, экрандарды қазақ, орыс және ағылшын тілдерінде WCAG 2.2 AA талаптарына тексердім.', 'Frontend and design system for an economic analytics platform. I built shared components, colour and type rules and a presentation template for several student teams, and checked the screens against WCAG 2.2 AA in Kazakh, Russian and English.')}</p>
         <p className="work-experience-tools">Next.js · React · TypeScript · Recharts · Figma</p>

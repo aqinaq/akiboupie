@@ -34,7 +34,7 @@ Validation: production build passes. Existing tests: 10 pass; `studio.test.mjs` 
 
 # Akbope - product design and full-stack portfolio
 
-[Live portfolio](https://akiboupie.vercel.app/) · [Download CV](https://akiboupie.vercel.app/akbope-detailed-cv.pdf)
+[Live portfolio](https://akiboupie.vercel.app/) · [Download CV](https://akiboupie.vercel.app/Akbope_Bakytkeldy_CV.pdf)
 
 ![Akbope portfolio social card](public/og-image.png)
 
@@ -115,11 +115,11 @@ The meadow UI and Three.js scene load on demand, so case-study pages skip the me
 - Update both `public/og-image.svg` and its 1200x630 rendered `public/og-image.png` when positioning changes.
 - Rebuild `output/pdf/akbope-portfolio.pdf` with `scripts/build_portfolio_pdf.py` after material portfolio edits.
 - The same builder writes the landscape `akbope-product-fullstack-portfolio.pdf` and one-page `akbope-resume.pdf`; verified project screens live in `public/evidence/`.
+- The site CV is `public/Akbope_Bakytkeldy_CV.pdf`, printed from `scripts/cv/cv.html` with `node scripts/cv/build.mjs`. Old CV addresses redirect to it in `vercel.json`.
 - Keep working products, independent concepts and experimental products explicitly labelled.
 
 ## Remaining owner-supplied items
 
-- Add a confirmed professional email to the contact section and structured data.
 - Add real testimonials only after receiving permission from a client or collaborator.
 - Add 45-60 second walkthrough videos for Focus10 and Agylshyn when recordings are available.
 
