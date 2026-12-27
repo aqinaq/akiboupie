@@ -63,7 +63,7 @@ export default function WorkIndex() {
         <small>{project.category} · {project.year}</small>
         <h3><a href={localHref(`/work/${project.slug}`)}>{project.name}</a></h3>
         <p>{project.description}</p>
-        <p className="work-links"><a href={localHref(`/work/${project.slug}`)}>{copy('Кейс', 'Case study')} →</a><a href={project.url} target="_blank" rel="noreferrer">{copy('Жоба', 'Live')} ↗</a></p>
+        <p className="work-links"><a href={localHref(`/work/${project.slug}`)}>{copy('Кейс', 'Case study')} →</a><a href={project.url} target="_blank" rel="noreferrer">{project.repoOnly ? 'GitHub' : copy('Жоба', 'Live')} ↗</a></p>
       </article>)}</div>
     </section>
 
@@ -80,6 +80,16 @@ export default function WorkIndex() {
     <section id="motion" className="work-section">
       <header><span>03</span><h2>{sections[2].title}</h2><a href={localHref('/?room=motion')}>{copy('Бөлмеге кіру', 'Enter the room')} →</a></header>
       <div className="work-motions">{motionPosts.map(post => <MotionCard key={post.id} post={post} />)}</div>
+    </section>
+
+    <section id="experience" className="work-section">
+      <header><span>04</span><h2>{copy('Тәжірибе', 'Experience')}</h2></header>
+      <article className="work-experience">
+        <small>{copy('2026 жылғы желтоқсан – қазір · Студенттік жоба', 'December 2026 – present · Student project')}</small>
+        <h3>{copy('Қазақстанның Ұлттық экономикалық зерттеулер бюросы (NBER) × Astana IT University', 'National Bureau of Economic Research of Kazakhstan (NBER) × Astana IT University')}</h3>
+        <p>{copy('Экономикалық аналитика платформасының frontend және дизайн жүйесі. Бірнеше студенттік топқа ортақ компоненттерді, түстер мен қаріп ережелерін және презентация үлгісін жасадым, экрандарды қазақ, орыс және ағылшын тілдерінде WCAG 2.2 AA талаптарына тексердім.', 'Frontend and design system for an economic analytics platform. I built shared components, colour and type rules and a presentation template for several student teams, and checked the screens against WCAG 2.2 AA in Kazakh, Russian and English.')}</p>
+        <p className="work-experience-tools">Next.js · React · TypeScript · Recharts · Figma</p>
+      </article>
     </section>
 
     <section id="contact" className="work-contact">

@@ -269,6 +269,91 @@ export default [
     ]
   },
   {
+    "slug": "kansysai",
+    "category": "Productivity · AI-assisted Kanban",
+    "typeLabel": "Diploma project · In development",
+    "visual": "focus",
+    "repoOnly": true,
+    "problem": "Work is often assigned out loud, in a meeting or a voice message. Writing each task down takes time, and its owner or deadline can stay unclear.",
+    "audience": "Employees, project managers, teachers and students who receive several assignments in one message.",
+    "constraints": [
+      "The assistant must never invent an assignee, deadline or task.",
+      "Every change needs the user’s confirmation before it is saved.",
+      "Messages can be in Kazakh, Russian, English or a mix of them."
+    ],
+    "journey": [
+      "Speak or type",
+      "Review the proposals",
+      "Clarify what is missing",
+      "Confirm",
+      "See tasks on the board"
+    ],
+    "metrics": [
+      "3 independent test participants",
+      "12 of 15 test tasks completed without help",
+      "98 automated checks in the proof of concept"
+    ],
+    "accessibility": "The prototype respects reduced-motion settings. It labels simulated voice and AI responses, and its data stays in browser memory.",
+    "next": "Build the persistent board and connect real speech recognition and task extraction for the first release.",
+    "name": "KanSysAI",
+    "year": "2026–27",
+    "url": "https://github.com/aqinaq/kansysai",
+    "preview": "/evidence/kansysai.jpg",
+    "alt": "KanSysAI Kanban board prototype",
+    "role": "Product and frontend, in a team of two",
+    "responsibility": "I own product and frontend: requirements, user flows, the interactive prototype, user testing and the validation proof of concept. My teammate Symbat Saparbay owns AI and backend.",
+    "status": "Diploma project in development · Interactive prototype tested with users; its voice and AI responses are simulated.",
+    "description": "My diploma project, built in a team of two: a Kanban board with an AI assistant that turns voice and text messages into tasks. People review every proposal before it is saved.",
+    "overview": "My diploma project, built in a team of two: a Kanban board with an AI assistant that turns voice and text messages into tasks. People review every proposal before it is saved.",
+    "strategy": "Keep people in control. The assistant proposes tasks, asks when something is unclear and changes the board only after confirmation.",
+    "decisions": [
+      {
+        "title": "Proposals before changes",
+        "body": "One message can produce several tasks. Each can be edited, selected or rejected before it reaches the board."
+      },
+      {
+        "title": "Ask instead of guessing",
+        "body": "An unknown person or ambiguous task opens a clarification step, so the assistant does not fill the gap itself."
+      },
+      {
+        "title": "Evidence for every field",
+        "body": "A validation layer accepts a name or deadline only when it can find it in the message. In a 10-command test set, it caught all 11 errors I had planted."
+      }
+    ],
+    "capabilities": [
+      "Product requirements",
+      "User interviews",
+      "Interactive prototype",
+      "User testing",
+      "Python validation layer",
+      "Kazakh, Russian and English commands"
+    ],
+    "technical": "Prototype: HTML / CSS / JavaScript. Validation proof of concept: Python / pytest",
+    "validation": "Three independent participants tried the prototype and completed 12 of 15 tasks without help. The validation test used hand-written examples, so it does not measure real AI accuracy.",
+    "outcome": "A tested interactive prototype, product requirements and a working validation proof of concept. The full application is in development, with the first release planned for February 2027.",
+    "result": "A tested interactive prototype, product requirements and a working validation proof of concept. The full application is in development, with the first release planned for February 2027.",
+    "screens": [
+      {
+        "src": "/evidence/kansysai.jpg",
+        "alt": "Kanban board with sample tasks",
+        "label": "01 / The board",
+        "note": "Tasks move through a familiar Kanban board. The data shown is sample data."
+      },
+      {
+        "src": "/evidence/kansysai-preview.jpg",
+        "alt": "Preview of tasks proposed by the assistant",
+        "label": "02 / Review first",
+        "note": "Proposed tasks can be edited or deselected before confirmation."
+      },
+      {
+        "src": "/evidence/kansysai-clarify.jpg",
+        "alt": "Clarification step for an unknown assignee",
+        "label": "03 / Ask, don’t guess",
+        "note": "When a name does not match the team, the user chooses who should own the task."
+      }
+    ]
+  },
+  {
     "slug": "kxtrude",
     "category": "Engineering · Commercial website",
     "typeLabel": "Commercial project",
@@ -342,6 +427,176 @@ export default [
         "alt": "KXTrude website homepage",
         "label": "01 / Homepage",
         "note": "Engineering services and the die-design platform introduced in one clear opening."
+      }
+    ]
+  },
+  {
+    "slug": "res-expo",
+    "category": "Events · Website redesign",
+    "typeLabel": "Redesign concept",
+    "visual": "mountain",
+    "codeUrl": "https://github.com/aqinaq/res-expo-redesign",
+    "problem": "RES+ EXPO brings four events, tickets, speakers, partners and several kinds of application together. Visitors need to grasp the topic and place quickly, then find the path meant for them.",
+    "audience": "Exhibitors, buyers, press and visitors planning for RES+ EXPO in Astana, 5–7 May 2027.",
+    "constraints": [
+      "The concept uses the event’s real content and photographs, which belong to their owners.",
+      "The site is labelled unofficial, and its forms are demos that send nothing.",
+      "Interactive scenes had to separate sourced figures from illustration."
+    ],
+    "journey": [
+      "Meet the idea",
+      "Choose an exhibition",
+      "Try a scene",
+      "Compare tickets",
+      "Register or book a stand"
+    ],
+    "metrics": [
+      "4 events",
+      "4 interactive scenes",
+      "English and Kazakh"
+    ],
+    "accessibility": "The site includes a skip link, labelled range sliders for the scenes and support for reduced-motion settings.",
+    "next": "Agree the scope of the additional functions with the RES+ EXPO team, then design and build them.",
+    "name": "RES+ EXPO",
+    "year": "2026",
+    "url": "https://aqinaq.github.io/res-expo-redesign/",
+    "preview": "/evidence/res-expo.png",
+    "alt": "RES+ EXPO redesign with a globe highlighting Kazakhstan behind the headline",
+    "role": "Product design, interaction design and frontend development",
+    "responsibility": "Product design, interaction design and frontend development",
+    "status": "Unofficial concept · The RES+ EXPO team liked it and asked for additional functions.",
+    "description": "A bilingual redesign concept for RES+ EXPO, Central Asia’s green technology exhibition in Astana. Scrolling travels from a globe to Kazakhstan and into the exhibition hall.",
+    "overview": "A bilingual redesign concept for RES+ EXPO, Central Asia’s green technology exhibition in Astana. Scrolling travels from a globe to Kazakhstan and into the exhibition hall.",
+    "strategy": "Let one idea lead the page: from the whole planet to one meeting point. After that opening, each visitor gets a direct path to events, tickets, registration or a stand.",
+    "decisions": [
+      {
+        "title": "The logo became the layout",
+        "body": "The stripes of the RES+ mark turn into the eight theme panels, and its plus sign names every section."
+      },
+      {
+        "title": "Topics you can move",
+        "body": "Sliders let visitors build a wind farm, clear Almaty’s smog, refill the Aral Sea and grow the green bond market."
+      },
+      {
+        "title": "Shaped by the place",
+        "body": "The page colours follow the time in Astana, and the Aral Sea scene uses real 1960 and recent shorelines."
+      }
+    ],
+    "capabilities": [
+      "HTML, CSS & JavaScript",
+      "Canvas globe · d3-geo",
+      "Interactive scenes",
+      "English and Kazakh",
+      "Ticket calculator",
+      "Speaker and partner search"
+    ],
+    "technical": "HTML / CSS / JavaScript / Canvas / d3-geo / TopoJSON / Lenis / GitHub Pages",
+    "validation": "The concept received positive feedback from the RES+ EXPO team. Visitor and business outcomes have not been measured.",
+    "outcome": "A working concept site in English and Kazakh. The RES+ EXPO team liked it and asked for additional functions.",
+    "result": "A working concept site in English and Kazakh. The RES+ EXPO team liked it and asked for additional functions.",
+    "screens": [
+      {
+        "src": "/evidence/res-expo.png",
+        "alt": "Globe highlighting Kazakhstan behind the RES+ EXPO headline",
+        "label": "01 / From planet to place",
+        "note": "The globe grows on scroll and brings the visitor to Kazakhstan."
+      },
+      {
+        "src": "/evidence/res-expo-aral.png",
+        "alt": "Interactive Aral Sea map with a water slider",
+        "label": "02 / Bring the water back",
+        "note": "A slider moves the Aral between its recent and 1960 shorelines, next to related solutions."
+      },
+      {
+        "src": "/evidence/res-expo-events.png",
+        "alt": "Four RES+ EXPO events shown side by side",
+        "label": "03 / Four events",
+        "note": "Each event opens with its topic and one key market figure."
+      }
+    ]
+  },
+  {
+    "slug": "advent-kuntizbe",
+    "category": "Social content · Interactive calendar",
+    "typeLabel": "Working product",
+    "visual": "aielts",
+    "codeUrl": "https://github.com/aqinaq/advent-kuntizbe",
+    "problem": "Posting on TikTok every day from 1 to 25 December takes 25 ideas and an opening that viewers want to see again the next day.",
+    "audience": "My own December TikTok series, and anyone who wants to plan 25 days of skills or video ideas.",
+    "constraints": [
+      "Opening a gift had to look good on camera.",
+      "Twenty-five openings in a row could not feel the same.",
+      "Everything had to run from one file, without accounts or a server."
+    ],
+    "journey": [
+      "Write 25 ideas",
+      "Wait for the day",
+      "Unwrap the gift",
+      "Read the card",
+      "Film and mark it learned"
+    ],
+    "metrics": [
+      "25 gifts",
+      "12 ways to open",
+      "Kazakh and English"
+    ],
+    "accessibility": "A tap on a gift explains how to open it. Reduced-motion settings are supported, and each person’s list stays in their own browser.",
+    "next": "Use what the December series teaches me to prepare next year’s calendar.",
+    "name": "Жаңа күн · Жаңа дағды",
+    "year": "2026",
+    "url": "https://aqinaq.github.io/advent-kuntizbe/",
+    "preview": "/evidence/advent.jpg",
+    "alt": "Wooden crate filled with 25 differently wrapped advent gifts",
+    "role": "Concept, visual design, interaction design and frontend development",
+    "responsibility": "Concept, visual design, interaction design and frontend development",
+    "status": "Independent project · Live calendar made for my December TikTok series.",
+    "description": "A bilingual advent calendar with 25 gifts to unwrap by hand, made for a December TikTok series. Each day’s box reveals the idea for that day’s video.",
+    "overview": "A bilingual advent calendar with 25 gifts to unwrap by hand, made for a December TikTok series. Each day’s box reveals the idea for that day’s video.",
+    "strategy": "Make the unwrapping the opening shot of each video. The ideas are hidden in a secret order, so every day is a surprise for the person filming too.",
+    "decisions": [
+      {
+        "title": "Every gift opens differently",
+        "body": "Pull a ribbon, crack a wax seal, dial a padlock, scratch the foil or shake a stocking. There are 12 ways to open the 25 gifts."
+      },
+      {
+        "title": "Ready for filming",
+        "body": "One key hides the buttons, and a test mode opens every box without saving progress."
+      },
+      {
+        "title": "Anyone’s calendar",
+        "body": "Visitors can write or paste their own 25 skills, or choose “Just look” to explore first."
+      }
+    ],
+    "capabilities": [
+      "HTML, CSS & JavaScript",
+      "Canvas textures",
+      "Drag and touch gestures",
+      "Sound effects",
+      "Kazakh and English",
+      "Saved progress"
+    ],
+    "technical": "Single HTML file / CSS / JavaScript / Canvas 2D / Web Audio / localStorage / GitHub Pages",
+    "validation": "Test mode makes every box available for checking before its day. Views and audience growth from the series have not been recorded here.",
+    "outcome": "A live calendar in Kazakh and English that anyone can fill with their own 25 ideas. It was made for a daily December series on TikTok.",
+    "result": "A live calendar in Kazakh and English that anyone can fill with their own 25 ideas. It was made for a daily December series on TikTok.",
+    "screens": [
+      {
+        "src": "/evidence/advent.jpg",
+        "alt": "Crate with 25 wrapped gifts under fairy lights",
+        "label": "01 / The crate",
+        "note": "Tins, envelopes, stockings, suitcases and boxes share one wooden crate. Day 25 is the biggest."
+      },
+      {
+        "src": "/evidence/advent-card.jpg",
+        "alt": "An opened card showing the skill for the day",
+        "label": "02 / The day’s idea",
+        "note": "The card flies out of its box, flips over and shows what to learn and film."
+      },
+      {
+        "src": "/evidence/advent-entry.jpg",
+        "alt": "Form for writing 25 personal skills",
+        "label": "03 / Your own list",
+        "note": "One idea per line; the calendar hides them in a secret order."
       }
     ]
   },

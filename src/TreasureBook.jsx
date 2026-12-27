@@ -59,7 +59,7 @@ export default function ProjectHologram({ onClose }) {
         <p className="holo-description">{project.description}</p>
         <dl><dt>{t('My role')}</dt><dd>{project.role}</dd></dl>
         <p className="holo-status"><i />{project.status}</p>
-        <div className="holo-links"><a href={localHref(`/work/${project.slug}`)}>{t('Read case study')} <span aria-hidden="true">→</span></a><a href={project.url} target="_blank" rel="noreferrer">{t('Open live project')} <span aria-hidden="true">↗</span></a></div>
+        <div className="holo-links"><a href={localHref(`/work/${project.slug}`)}>{t('Read case study')} <span aria-hidden="true">→</span></a><a href={project.url} target="_blank" rel="noreferrer">{t(project.repoOnly ? 'View on GitHub' : 'Open live project')} <span aria-hidden="true">↗</span></a></div>
       </article>
     </div>
     <div className="holo-collection-label"><span>{t('Choose a project')}</span><span>{String(index + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span></div>

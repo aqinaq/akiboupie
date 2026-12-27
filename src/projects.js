@@ -187,7 +187,7 @@ const evidence = {
   }
 }
 
-const projectOrder = ['focus10', 'agylshyn', 'mountain', 'kxtrude', 'akanki', 'tesokeu', '99-esim', 'joryq', 'mammamia', 'bagyt', 'dos-optics', 'aielts']
+const projectOrder = ['focus10', 'agylshyn', 'mountain', 'kansysai', 'kxtrude', 'res-expo', 'advent-kuntizbe', 'akanki', 'tesokeu', '99-esim', 'joryq', 'mammamia', 'bagyt', 'dos-optics', 'aielts']
 
 export const projects = projectOrder.map(slug => {
   const project = [...projectCatalog, ...additionalProjects].find(item => item.slug === slug)

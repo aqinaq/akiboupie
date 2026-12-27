@@ -55,6 +55,11 @@
 .work-motion h4 { margin: 14px 0 4px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .work-motion details p { font-size: 13px; }
 
+.work-experience { max-width: 760px; padding-bottom: 24px; }
+.work-experience small, .work-experience-tools { font-size: 13px; color: var(--muted); }
+.work-experience h3 { margin: 8px 0; font: 400 22px/1.2 Georgia, serif; }
+.work-experience p { margin: 0 0 10px; line-height: 1.6; }
+
 .work-contact { padding: 40px 0 8px; border-top: 1px solid var(--line); }
 .work-contact h2 { margin: 0 0 8px; font: 400 32px/1.1 Georgia, serif; }
 .work-contact > p:not(.work-links) { color: var(--muted); font-size: 14px; }
